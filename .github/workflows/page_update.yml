@@ -55,6 +55,15 @@ jobs:
           rm -rf docs
           Rscript -e 'blogdown::build_site(build_rmd = TRUE)'
 
+      - name: Check website output
+        run: |
+          echo "Root directory:"
+          ls -la
+          echo "Generated website files:"
+          find . -maxdepth 3 -name index.html
+          echo "Hugo publication directory:"
+          hugo config | grep -i publishdir || true
+
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4 # Updated to v4
         with:
