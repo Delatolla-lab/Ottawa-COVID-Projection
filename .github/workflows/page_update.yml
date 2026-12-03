@@ -55,18 +55,20 @@ jobs:
           rm -rf docs
           Rscript -e 'blogdown::build_site(build_rmd = TRUE)'
 
-      - name: Check website output
+      - name: Fix website output directory
         run: |
-          echo "Root directory:"
-          ls -la
-          echo "Generated website files:"
-          find . -maxdepth 3 -name index.html
-          echo "Hugo publication directory:"
-          hugo config | grep -i publishdir || true
+          if [ -d "'docs'" ] && [ ! -e docs ]; then
+            mv "'docs'" docs
+          fi
+          test -f docs/index.html
+          test -f docs/wastewater/index.html
+          test -f docs/CNAME
+          ls -la docs
 
       - name: Deploy
-        uses: peaceiris/actions-gh-pages@v4 # Updated to v4
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./docs
           cname: 613covid.ca
+
