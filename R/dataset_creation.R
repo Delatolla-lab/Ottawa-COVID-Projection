@@ -5,7 +5,6 @@
 library(tidyverse)
 library(jsonlite)
 library(tidyr)
-library(tidyr)
 library(lubridate)
 library(stats)
 library(zoo)
@@ -23,8 +22,12 @@ ottawa_test_data <-
 
 #ottawa_test_data[["features"]][[1]][[1]] <- str_replace(ottawa_test_data[["features"]][[1]][[1]], "2020-", "20-")
 
-## Pull adjusted case data from arcGIS. Rt, including adjusted Rt with now casing
-adjusted_episodes <- adjusted_function("https://www.arcgis.com/sharing/rest/content/items/d010a848b6e54f4990d60a202f2f2f99/data")
+# Load historical adjusted case data
+adjusted_episodes <- read_csv(
+  "Data/Observed data/OPH_Adjusted_Episodes_Historical.csv",
+  show_col_types = FALSE
+) %>%
+  mutate(date = as.Date(date))
 
 ## Pull data from objects to generate dataset
 ott_observed <- data_creation(ottawa_case_data, ottawa_test_data)[["data"]] %>%
