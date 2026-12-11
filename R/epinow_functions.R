@@ -84,6 +84,33 @@ short_term_forecast <- function(data,
     CrIs = CrI
   )
 
+  # Assess Stan model convergence
+  message("=== MODEL CONVERGENCE DIAGNOSTICS ===")
+
+  stan_fit <- projections$fit$fit
+
+  if (inherits(stan_fit, "stanfit")) {
+
+    diagnostics <- rstan::summary(stan_fit)$summary
+
+    message("Maximum R-hat:")
+    print(max(diagnostics[, "Rhat"], na.rm = TRUE))
+
+    message("Parameters with R-hat above 1.01:")
+    print(sum(diagnostics[, "Rhat"] > 1.01, na.rm = TRUE))
+
+    message("Minimum effective sample size:")
+    print(min(diagnostics[, "n_eff"], na.rm = TRUE))
+
+    message("Stan sampler diagnostics:")
+    rstan::check_hmc_diagnostics(stan_fit)
+
+  } else {
+
+    message("Stan fit object not found.")
+
+  }
+
   growth_measures <- cbind(
     growth_summary$measure,
     growth_summary$estimate
@@ -114,6 +141,31 @@ short_term_forecast <- function(data,
 
   message("Growth summary:")
   print(growth_summary)
+
+  # Inspect the implementation of growth classification
+  message("=== GROWTH CLASSIFICATION FUNCTIONS ===")
+
+  epi_namespace <- asNamespace("EpiNow2")
+
+  growth_functions <- grep(
+    "growth|trend|change",
+    ls(epi_namespace, all.names = TRUE),
+    value = TRUE,
+    ignore.case = TRUE
+  )
+
+  print(growth_functions)
+
+  for (function_name in growth_functions) {
+
+    obj <- get(function_name, envir = epi_namespace)
+
+    if (is.function(obj)) {
+      message("Function: ", function_name)
+      print(obj)
+    }
+
+  }
 
   # Verify that all requested credible intervals are available
   required_columns <- c(
