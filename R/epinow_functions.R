@@ -69,9 +69,29 @@ short_term_forecast <- function(data,
     CrIs = CrI
   )
 
-  # Inspect the output structure for compatibility
-  message("EpiNow2 output structure:")
-  str(projections, max.level = 2)
+
+  # Inspect forecast output for compatibility
+  message("EpiNow2 version: ",
+          packageVersion("EpiNow2"))
+
+  message("Requested credible intervals:")
+  print(CrI)
+
+  message("Forecast column names:")
+  print(colnames(projections[[1]][[2]]))
+
+  message("Forecast variables:")
+  print(unique(projections[[1]][[2]]$variable))
+
+  message("Forecast types:")
+  print(unique(projections[[1]][[2]]$type))
+
+  message("First rows of forecast data:")
+  print(head(projections[[1]][[2]]))
+
+  message("Growth summary:")
+  print(projections[[3]])
+
 
   if(output == as.character("projections")){
     forecast <-
