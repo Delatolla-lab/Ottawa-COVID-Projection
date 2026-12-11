@@ -184,7 +184,7 @@ short_term_plot <- function(interval_num=40,
   cr_upper <- paste0("upper_", CrI)
   cr_lower <- paste0("lower_", CrI)
   
-  if(!(cr_upper %in% colnames(projections)) &&
+  if(!(cr_upper %in% colnames(projections)) ||
      !(cr_lower %in% colnames(projections))){
     stop("The ",paste0(CrI, "% "), "credible interval is not included in the projections.")
   }
@@ -205,17 +205,9 @@ short_term_plot <- function(interval_num=40,
   projections$type <- factor(projections$type, levels =
                                c(as.character(levels[[1]]), as.character(levels[[2]])))
 
-  for (col in colnames(projections)){
-    if (paste0("lower_",CrI) %in% col){
-      val <- 100 - CrI
-      col_name <- paste0("lower_", val)
-      projections[,`col_name`] <- projections %>% select(`col`)
-    }
-  }
   # set up CrI index
-  CrIs <- CrIp
+  CrIs <- CrI
   index <- 1
-  alpha_per_CrI <- 0.6 / (length(CrIs) - 1)
   
   # Set up ggplot object
   plot<- 
@@ -254,15 +246,19 @@ short_term_plot <- function(interval_num=40,
               lwd = 0.9)
   
   # plot CrIs
-  for (CrI in CrIs) {
-    up= 100 - CrI
-    bottom <- paste0("lower_", CrI)
-    top <-  paste0("upper_", up)
-    plot <- plot +
-      geom_ribbon(ggplot2::aes(ymin = .data[[bottom]], ymax = .data[[top]]), 
-                  alpha = 0.2, size = 0.05)
-    
-  }
+ 
+  bottom <- paste0("lower_", CrI)
+  top <- paste0("upper_", CrI)
+
+  plot <- plot + geom_ribbon(
+    ggplot2::aes(
+      ymin = .data[[bottom]],
+      ymax = .data[[top]]
+    ),
+    alpha = 0.2,
+    linewidth = 0.05
+  )
+
   # Set custom palette
   palette <- brewer.pal(name = "Dark2", n = 8)[c(1,3)]
   
@@ -285,7 +281,7 @@ short_term_plot <- function(interval_num=40,
   
   # Convert to plotly object
   plot <- plotly::ggplotly(plot, tooltip = c("date", "text", "median",
-                                             paste0("lower", "_", CrIs), paste0("upper", "_", 100 - CrIs)))
+                                             paste0("lower", "_", CrIs), paste0("upper", "_", CrIs)))
   
   
   # Set date display constraints
