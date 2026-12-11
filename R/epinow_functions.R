@@ -63,7 +63,11 @@ short_term_forecast <- function(data,
       prior = EpiNow2::LogNormal(mean = 2, sd = 0.1),
       rw = rw
     ),
-    stan = EpiNow2::stan_opts(cores = 4),
+    stan = EpiNow2::stan_opts(
+      cores = 4,
+      chains = 4,
+      samples = 4000
+    ),
     gp = gp,
     forecast = EpiNow2::forecast_opts(horizon = horizon),
     CrIs = CrI
@@ -106,7 +110,15 @@ short_term_forecast <- function(data,
 
     message("Parameters with R-hat above 1.01:")
     print(sum(diagnostics[, "Rhat"] > 1.01, na.rm = TRUE))
-
+    message("Parameters requiring convergence improvement:")
+    
+    print(
+      diagnostics[
+        which(diagnostics[, "Rhat"] > 1.01),
+        c("mean", "sd", "n_eff", "Rhat"),
+        drop = FALSE
+      ]
+    )
     message("Minimum effective sample size:")
     print(min(diagnostics[, "n_eff"], na.rm = TRUE))
 
