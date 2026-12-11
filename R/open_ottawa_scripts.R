@@ -1,22 +1,39 @@
+
 # Extract data frame from JSON object
-data_extract <- function(object){
-  name_for_features <- "features"
-  dataframe <- object[[name_for_features]][[1]]
-  if(is.numeric(dataframe[[1]])){
-    dataframe[[1]] <- as.Date(as.POSIXct(dataframe[[1]]/1000, origin = "1970-01-01"))
+data_extract <- function(object) {
+
+  if (!is.null(object$error)) {
+    stop("ArcGIS API error: ", object$error$message)
   }
-  else if(is.character(dataframe[[1]])){
-    if (grepl("^\\d{2}-", dataframe[[1]]) == TRUE){
-      dataframe[[1]] <- dataframe[[1]] %>%
-        strtrim(8) %>%
-        str_replace("^\\d{2}-", function(x) paste0("20", x)) %>%
-        as.Date()
-    }
-    else if(grepl("^\\d{4}-", dataframe[[1]]) == TRUE){
-      dataframe[[1]] <- dataframe[[1]] %>%
-        as.Date()
-    }
+
+  dataframe <- object$features$attributes
+
+  if (is.null(dataframe) || !is.data.frame(dataframe)) {
+    stop("No valid attributes found in the JSON response.")
   }
+
+  if (!"Date" %in% names(dataframe)) {
+    stop("Date column not found in the dataset.")
+  }
+
+  if (is.numeric(dataframe$Date)) {
+
+    dataframe$Date <- as.Date(
+      as.POSIXct(
+        dataframe$Date / 1000,
+        origin = "1970-01-01",
+        tz = "UTC"
+      )
+    )
+
+  } else if (is.character(dataframe$Date)) {
+
+    dataframe$Date <- dataframe$Date %>%
+      str_replace("^\\d{2}-", function(x) paste0("20", x)) %>%
+      str_sub(1, 10) %>%
+      as.Date()
+  }
+
   return(dataframe)
 }
 
@@ -44,15 +61,16 @@ data_creation <- function(ottawa_case_data, ottawa_test_data){
   # Prep Ottawa testing data
   test_prep <- function(ottawa_test_data) {
     ottawa_test <- data_extract(ottawa_test_data)
-    ottawa_test %>%
-      select(-OBJECTID) %>%
-      rename(
-        date = "Date",
-        num_non_ltch_tests = "Number_of_Tests,_Excluding_LTCH",
-        non_ltch_pct_positivity = "Daily_%_Positivity,_Excluding_LTCH",
-        num_ltch_tests = "Number_of_Tests_in_LTCH",
-        ltch_pct_positivity = "LTCH_Daily_%_Positivity"
-      ) %>%
+ottawa_test %>%
+  select(-any_of(c("OBJECTID", "ObjectId"))) %>%
+  rename(
+    date = "Date",
+    num_non_ltch_tests = "Number_of_Tests__Excluding_LTCH",
+    non_ltch_pct_positivity = "Daily___Positivity__Excluding_LTCH",
+    num_ltch_tests = "Number_of_Tests_in_LTCH",
+    ltch_pct_positivity = "LTCH_Daily___Positivity"
+  ) %>%
+  arrange(date) %>%
       mutate(
         non_ltch_pct_positivity = non_ltch_pct_positivity/100,
         ltch_pct_positivity = ltch_pct_positivity/100,
