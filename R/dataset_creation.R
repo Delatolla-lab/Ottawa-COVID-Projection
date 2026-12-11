@@ -18,7 +18,7 @@ source("R/open_ottawa_scripts.R")
 ottawa_case_data <-
   fromJSON("https://services.arcgis.com/G6F8XLCl5KtAlZ2G/arcgis/rest/services/COVID_19_Cases_and_Deaths_Ottawa/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=json")
 ottawa_test_data <-
-  fromJSON("https://opendata.arcgis.com/datasets/26c902bf1da44d3d90b099392b544b81_0/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=json")
+  fromJSON("https://services.arcgis.com/G6F8XLCl5KtAlZ2G/arcgis/rest/services/Ottawa_Residents_Tested/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=json")
 
 #ottawa_test_data[["features"]][[1]][[1]] <- str_replace(ottawa_test_data[["features"]][[1]][[1]], "2020-", "20-")
 
