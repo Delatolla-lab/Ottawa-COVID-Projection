@@ -22,10 +22,25 @@ short_term_forecast <- function(data,
   data_formatted <- data %>%
     filter(as.Date(date) >= as.Date(start_date)) %>%
     filter(as.Date(date) <= as.Date(end_date)) %>%
-    select(date, as.character(input)) %>%
-    rename(confirm = as.character(input)) %>%
-    mutate(date = as.Date(date),
-           confirm = as.integer(confirm * input_multiplier))
+    select(date, all_of(input)) %>%
+    rename(confirm = all_of(input)) %>%
+    mutate(
+      date = as.Date(date),
+      confirm = as.integer(confirm * input_multiplier)
+    ) %>%
+    arrange(date) %>%
+    tidyr::complete(
+      date = seq.Date(min(date), max(date), by = "day")
+    ) %>%
+    arrange(date)
+
+  # Check completeness of the daily time series
+  message("Total number of days: ", nrow(data_formatted))
+  message("Days with observations: ",
+          sum(!is.na(data_formatted$confirm)))
+  message("Days without observations: ",
+          sum(is.na(data_formatted$confirm)))
+
   
   if(isTRUE(omit_last_date)){
     data_formatted <- data_formatted[data_formatted$date < as.Date(end_date),]
