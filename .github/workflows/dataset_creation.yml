@@ -33,11 +33,8 @@ jobs:
             libfreetype6-dev \
             libpng-dev \
             libtiff-dev \
-            libjpeg-dev \
-            cmake \
-            libfontconfig1-dev \
-            libx11-dev \
-            pandoc
+            libjpeg-dev
+          echo "LD_PRELOAD=$(ldconfig -p | grep -m1 'libtbb.so' | awk '{print $NF}')" >> $GITHUB_ENV
 
       - name: Set compiler flags for RcppParallel
         run: |
