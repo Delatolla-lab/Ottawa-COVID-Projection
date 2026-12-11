@@ -92,6 +92,25 @@ ww_forecast <- short_term_forecast(
   CrI = c(0.2, 0.5, 0.9, 0.75)
 )
 
+# Record projection reference dates
+message("=== PROJECTION REFERENCE DATES ===")
+
+message("Model execution date: ", Sys.Date())
+message("Model start date: ", start_date)
+message("Model end date: ", end_date)
+
+message(
+  "Latest non-missing wastewater observation: ",
+  max(
+    ww_clean$date[!is.na(ww_clean$N1_N2_avg_clean)]
+  )
+)
+
+message(
+  "Latest forecast date: ",
+  max(ww_forecast[[1]]$date, na.rm = TRUE)
+)
+
 # Save projections
 save(
   ww_forecast,
