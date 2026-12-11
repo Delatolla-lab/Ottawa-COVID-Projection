@@ -32,25 +32,32 @@ short_term_forecast <- function(data,
   }
   
   # Run epinow2 sim 
-  if(is.null(reporting_delay)){
-    projections <-
-      EpiNow2::epinow(reported_cases = data_formatted, 
-                      generation_time = generation_time,
-                      delays = delay_opts(incubation_period),
-                      rt = rt_opts(prior = list(mean = 2, sd = 0.1), rw = rw),
-                      stan = stan_opts(cores = 4),
-                      gp = gp, horizon = horizon,
-                      CrIs = CrI)
+  if (is.null(reporting_delay)) {
+    delays <- EpiNow2::delay_opts(incubation_period)
+  } else {
+    delays <- EpiNow2::delay_opts(
+      incubation_period + reporting_delay
+    )
   }
-  else{
-    projections <-
-      EpiNow2::epinow(reported_cases = data_formatted, 
-                      generation_time = generation_time,
-                      delays = delay_opts(incubation_period, reporting_delay),
-                      rt = rt_opts(prior = list(mean = 2, sd = 0.1), rw = rw),
-                      stan = stan_opts(cores = 4),
-                      gp = gp, horizon = horizon)
-  }
+
+  projections <- EpiNow2::epinow(
+    data = data_formatted,
+    generation_time = EpiNow2::gt_opts(generation_time),
+    delays = delays,
+    rt = EpiNow2::rt_opts(
+      prior = EpiNow2::LogNormal(mean = 2, sd = 0.1),
+      rw = rw
+    ),
+    stan = EpiNow2::stan_opts(cores = 4),
+    gp = gp,
+    forecast = EpiNow2::forecast_opts(horizon = horizon),
+    CrIs = CrI
+  )
+
+  # Inspect the output structure for compatibility
+  message("EpiNow2 output structure:")
+  str(projections, max.level = 2)
+
   if(output == as.character("projections")){
     forecast <-
       # Obtain summarized projections
