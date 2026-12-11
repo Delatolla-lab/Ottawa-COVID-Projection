@@ -84,10 +84,18 @@ short_term_forecast <- function(data,
     CrIs = CrI
   )
 
+
   # Assess Stan model convergence
   message("=== MODEL CONVERGENCE DIAGNOSTICS ===")
 
-  stan_fit <- projections$fit$fit
+  stan_fit <- projections$fit
+
+  message("Fit object class:")
+  print(class(stan_fit))
+
+  if (is.list(stan_fit)) {
+    stan_fit <- stan_fit[["fit"]]
+  }
 
   if (inherits(stan_fit, "stanfit")) {
 
@@ -108,6 +116,7 @@ short_term_forecast <- function(data,
   } else {
 
     message("Stan fit object not found.")
+    print(class(stan_fit))
 
   }
 
