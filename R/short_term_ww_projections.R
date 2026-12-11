@@ -1,5 +1,5 @@
-# set number of cores to use fitting the model
-# no benefit on runtime if cores > chains which is set to 4 by default
+
+# Set number of cores to use fitting the model
 options(mc.cores = 4)
 
 library(ggplot2)
@@ -16,24 +16,68 @@ source("R/epinow_functions.R")
 time_to_set_back <- -7
 measure_to_set_back <- "months"
 
-ww_data <-
-  read.csv("https://raw.githubusercontent.com/Big-Life-Lab/PHESD/main/Wastewater/Ottawa/Data/wastewater_virus.csv")
+# Import wastewater data
+ww_data <- read.csv(
+  "https://raw.githubusercontent.com/Big-Life-Lab/PHESD/main/Wastewater/Ottawa/Data/wastewater_virus.csv"
+)
 
 ww_clean <- wastewater_prep(ww_data) %>%
   select(date, N1_N2_avg, N1_N2_avg_clean) %>%
-  mutate(date = as.Date(date))
+  mutate(date = as.Date(date)) %>%
+  arrange(date)
 
-# Set reporting delay, generation time, incubation period for simulation
+# Set epidemiological distributions
 reporting_delay <- NULL
-generation_time <-
-  get_generation_time(disease = "SARS-CoV-2", source = "ganyani")
-incubation_period <-
-  get_incubation_period(disease = "SARS-CoV-2", source = "lauer")
+
+
+reporting_delay <- NULL
+
+# Generation time: Ganyani et al. (2020)
+# Original parameters from EpiNow2 v1.3.2
+generation_time <- EpiNow2::Gamma(
+  mean = EpiNow2::Normal(
+    mean = 3.6352716060355306,
+    sd = 0.7109351062333711
+  ),
+  sd = EpiNow2::Normal(
+    mean = 3.075314565037474,
+    sd = 0.7695177841309583
+  ),
+  max = 15
+)
+
+# Incubation period: Lauer et al. (2020)
+# Original parameters from EpiNow2 v1.3.2
+incubation_period <- EpiNow2::LogNormal(
+  meanlog = EpiNow2::Normal(
+    mean = 1.621,
+    sd = 0.0640
+  ),
+  sdlog = EpiNow2::Normal(
+    mean = 0.418,
+    sd = 0.0691
+  ),
+  max = 15
+)
+
+# Verify epidemiological distributions
+message("Generation time distribution:")
+print(generation_time)
+
+message("Incubation period distribution:")
+print(incubation_period)
+
 
 # Generate start date from end date
 end_date <- as.Date(last(ww_clean$date))
-start_date <- seq(as.Date(end_date), length = 2, by = paste(time_to_set_back, measure_to_set_back))[2]
 
+start_date <- seq(
+  as.Date(end_date),
+  length = 2,
+  by = paste(time_to_set_back, measure_to_set_back)
+)[2]
+
+# Generate short-term wastewater projections
 ww_forecast <- short_term_forecast(
   data = ww_clean,
   input = "N1_N2_avg_clean",
@@ -45,7 +89,51 @@ ww_forecast <- short_term_forecast(
   reporting_delay = reporting_delay,
   output = "both",
   horizon = 7,
-  CrI = c(0.2, 0.5, 0.9,0.75)
+  CrI = c(0.2, 0.5, 0.9, 0.75)
 )
 
-save(ww_forecast, file = "Data/short_term_ww_proj.RData")
+# Record projection reference dates
+message("=== PROJECTION REFERENCE DATES ===")
+
+message("Model execution date: ", Sys.Date())
+message("Model start date: ", start_date)
+message("Model end date: ", end_date)
+
+message(
+  "Latest non-missing wastewater observation: ",
+  max(
+    ww_clean$date[!is.na(ww_clean$N1_N2_avg_clean)]
+  )
+)
+
+message(
+  "Latest forecast date: ",
+  max(ww_forecast[[1]]$date, na.rm = TRUE)
+)
+
+
+# Save projection metadata
+ww_forecast_metadata <- list(
+  model_execution_date = Sys.Date(),
+  model_start_date = start_date,
+  model_end_date = end_date,
+  latest_observation_date = max(
+    ww_clean$date[!is.na(ww_clean$N1_N2_avg_clean)],
+    na.rm = TRUE
+  ),
+  forecast_end_date = max(
+    ww_forecast[[1]]$date,
+    na.rm = TRUE
+  ),
+  epinow2_version = as.character(
+    packageVersion("EpiNow2")
+  )
+)
+
+# Save projections and associated metadata
+save(
+  ww_forecast,
+  ww_forecast_metadata,
+  file = "Data/short_term_ww_proj.RData"
+)
+

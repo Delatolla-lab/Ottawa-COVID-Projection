@@ -46,9 +46,30 @@ jobs:
         env:
           GITHUB_PAT: ${{ secrets.GITHUB_PAT }}
       - uses: r-lib/actions/setup-pandoc@v2
+      - name: Install Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.160.1'
+          extended: true
 
-      - name: Install hugo
-        run: Rscript -e 'blogdown::install_hugo(version = "0.160.1")'
+      - name: Verify Hugo installation
+        run: |
+          which hugo
+          hugo version
+          Rscript -e 'print(Sys.which("hugo")); print(blogdown::find_hugo())'
+
+      - name: Download variant sheet for testing
+        if: github.ref != 'refs/heads/master'
+        run: |
+          curl -L "https://docs.google.com/spreadsheets/d/1jUAWx9_r7CLhh5vtRNNjCRDMX4nEKEx5gvXM_tpsxhE/export?gid=0&format=xlsx" --output "Data/variant_sheet.xlsx" --create-dirs
+
+      - name: Prepare data for testing
+        if: github.ref != 'refs/heads/master'
+        run: Rscript R/dataset_creation.R
+
+      - name: Generate wastewater projections for testing
+        if: github.ref != 'refs/heads/master'
+        run: Rscript R/short_term_ww_projections.R
 
       - name: Render website
         run: |
@@ -65,10 +86,20 @@ jobs:
           test -f docs/CNAME
           ls -la docs
 
+      - name: Upload test website
+        if: github.ref != 'refs/heads/master'
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-test
+          path: docs/
+          retention-days: 7
+
       - name: Deploy
+        if: github.ref == 'refs/heads/master'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./docs
           cname: 613covid.ca
+
 

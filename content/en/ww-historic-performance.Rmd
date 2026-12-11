@@ -22,12 +22,13 @@ source("../../R/epinow_functions.R")
 source("../../R/wastewater.R")
 source("../../R/observed_data.R")
 
-ww_data <-
+ww_current_data <-
   read.csv("https://raw.githubusercontent.com/Big-Life-Lab/PHESD/main/Wastewater/Ottawa/Data/wastewater_virus.csv")
 
-ww_clean <- wastewater_prep(ww_data) %>%
+ww_clean <- wastewater_prep(ww_current_data) %>%
   select(date, N1_N2_avg, N1_N2_avg_clean) %>%
-  mutate(date = as.Date(date))
+  mutate(date = as.Date(date)) %>%
+  arrange(date)
 
 load("../../Model Validation/ww_projections_development/Data/historic_ww_proj.RData")
 load("../../Data/short_term_ww_proj.RData")
@@ -35,10 +36,74 @@ load("../../Data/short_term_ww_proj.RData")
 
 ## Current WW Projections
 
+```{r projection-metadata, echo=FALSE, warning=FALSE, message=FALSE, results='asis'}
+
+if (exists("ww_forecast_metadata")) {
+
+  metadata <- ww_forecast_metadata
+
+  cat(
+    "**Latest wastewater observation:** ",
+    format(metadata$latest_observation_date, "%B %d, %Y"),
+    "\n\n",
+    sep = ""
+  )
+
+  cat(
+    "**Model last updated:** ",
+    format(metadata$model_execution_date, "%B %d, %Y"),
+    "\n\n",
+    sep = ""
+  )
+
+  cat(
+    "**Forecast available through:** ",
+    format(metadata$forecast_end_date, "%B %d, %Y"),
+    "\n\n",
+    sep = ""
+  )
+
+  if (Sys.Date() > metadata$forecast_end_date) {
+
+    cat(
+      "> **Warning: Outdated projections.** ",
+      "The forecast period has ended. ",
+      "These estimates may no longer reflect current wastewater viral trends.",
+      "\n\n",
+      sep = ""
+    )
+
+  }
+
+} else {
+
+  cat(
+    "> **Warning:** Projection metadata are unavailable. ",
+    "The date of the last model update cannot be verified.",
+    "\n\n",
+    sep = ""
+  )
+
+}
+```
+
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
 ww_normalized <- ww_clean %>%
-  mutate(N1_N2_avg_clean = N1_N2_avg_clean*1000000)
-
+  filter(
+    date <= if (exists("ww_forecast_metadata")) {
+      ww_forecast_metadata$model_end_date
+    } else {
+      max(
+        ww_forecast[[1]]$date[
+          ww_forecast[[1]]$variable == "reported_cases" &
+          ww_forecast[[1]]$type == "forecast"
+        ],
+        na.rm = TRUE
+      ) - 7
+    }
+  ) %>%
+  mutate(N1_N2_avg_clean = N1_N2_avg_clean * 1000000) %>%
+  arrange(date)
 short_term_plot(
   projections = ww_forecast[[1]],
   obs_data = ww_normalized,
@@ -53,15 +118,40 @@ short_term_plot(
 
 ## Current growth estimates
 
+
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
-growth_measures <- ww_forecast[[2]]
+
+growth_measures <- as.data.frame(
+  ww_forecast[["Growth summary"]],
+  stringsAsFactors = FALSE
+)
+
 colnames(growth_measures) <- c("measure", "estimate")
 
-growth_measures[2, "measure"] <- "Expected change in viral signal"
-growth_measures <- growth_measures[-1,]
+# Remove estimated infections if present
+growth_measures <- growth_measures %>%
+  filter(measure != "New infections per day")
 
-knitr::kable(growth_measures)
+# Adapt terminology to wastewater monitoring
+growth_measures$measure[
+  growth_measures$measure %in% c(
+    "Expected change in reports",
+    "Expected change in viral amount"
+  )
+] <- "Expected change in viral signal"
+
+knitr::kable(
+  growth_measures,
+  col.names = c("Measure", "Estimate"),
+  row.names = FALSE
+)
+
 ```
+
+*Growth estimates are model-based and subject to uncertainty.
+When the credible interval for the growth rate includes zero,
+the direction of change remains uncertain and the corresponding
+doubling/halving time interval should be interpreted with caution.*
 
 ---
 

@@ -22,60 +22,216 @@ short_term_forecast <- function(data,
   data_formatted <- data %>%
     filter(as.Date(date) >= as.Date(start_date)) %>%
     filter(as.Date(date) <= as.Date(end_date)) %>%
-    select(date, as.character(input)) %>%
-    rename(confirm = as.character(input)) %>%
-    mutate(date = as.Date(date),
-           confirm = as.integer(confirm * input_multiplier))
+    select(date, all_of(input)) %>%
+    rename(confirm = all_of(input)) %>%
+    mutate(
+      date = as.Date(date),
+      confirm = as.integer(confirm * input_multiplier)
+    ) %>%
+    arrange(date) %>%
+    tidyr::complete(
+      date = seq.Date(min(date), max(date), by = "day")
+    ) %>%
+    arrange(date)
+
+  # Check completeness of the daily time series
+  message("Total number of days: ", nrow(data_formatted))
+  message("Days with observations: ",
+          sum(!is.na(data_formatted$confirm)))
+  message("Days without observations: ",
+          sum(is.na(data_formatted$confirm)))
+
   
   if(isTRUE(omit_last_date)){
     data_formatted <- data_formatted[data_formatted$date < as.Date(end_date),]
   }
   
   # Run epinow2 sim 
-  if(is.null(reporting_delay)){
-    projections <-
-      EpiNow2::epinow(reported_cases = data_formatted, 
-                      generation_time = generation_time,
-                      delays = delay_opts(incubation_period),
-                      rt = rt_opts(prior = list(mean = 2, sd = 0.1), rw = rw),
-                      stan = stan_opts(cores = 4),
-                      gp = gp, horizon = horizon,
-                      CrIs = CrI)
+  if (is.null(reporting_delay)) {
+    delays <- EpiNow2::delay_opts(incubation_period)
+  } else {
+    delays <- EpiNow2::delay_opts(
+      incubation_period + reporting_delay
+    )
   }
-  else{
-    projections <-
-      EpiNow2::epinow(reported_cases = data_formatted, 
-                      generation_time = generation_time,
-                      delays = delay_opts(incubation_period, reporting_delay),
-                      rt = rt_opts(prior = list(mean = 2, sd = 0.1), rw = rw),
-                      stan = stan_opts(cores = 4),
-                      gp = gp, horizon = horizon)
+
+  projections <- EpiNow2::epinow(
+    data = data_formatted,
+    generation_time = EpiNow2::gt_opts(generation_time),
+    delays = delays,
+    rt = EpiNow2::rt_opts(
+      prior = EpiNow2::LogNormal(mean = 2, sd = 0.1),
+      rw = rw
+    ),
+    stan = EpiNow2::stan_opts(
+      cores = 4,
+      chains = 4,
+      samples = 4000
+    ),
+    gp = gp,
+    forecast = EpiNow2::forecast_opts(horizon = horizon),
+    CrIs = CrI
+  )
+
+
+  # Extract parameter estimates using the current EpiNow2 API
+  forecast_data <- summary(
+    projections,
+    type = "parameters",
+    CrIs = CrI
+  )
+
+  # Extract growth estimates
+  growth_summary <- summary(
+    projections,
+    type = "snapshot",
+    CrIs = CrI
+  )
+
+
+  # Assess Stan model convergence
+  message("=== MODEL CONVERGENCE DIAGNOSTICS ===")
+
+  stan_fit <- projections$fit
+
+  message("Fit object class:")
+  print(class(stan_fit))
+
+  if (is.list(stan_fit)) {
+    stan_fit <- stan_fit[["fit"]]
   }
-  if(output == as.character("projections")){
-    forecast <-
-      # Obtain summarized projections
-      projections[[1]][[2]] 
-  }  
-  else if(output == as.character("estimates")){
-    growth_measures <- cbind(projections[[3]][[1]], projections[[3]][[2]])
-    colnames(growth_measures) <- c("measure", "estimate")
-    growth_measures[2, "measure"] <- "Expected change in viral amount"
-    growth_measures <- growth_measures[-1,]
-    forecast <- list()
-    forecast[["Growth summary"]] <- growth_measures
-    forecast[["Growth estimates"]] <- projections[[3]][[3]]
+
+  if (inherits(stan_fit, "stanfit")) {
+
+    diagnostics <- rstan::summary(stan_fit)$summary
+
+    message("Maximum R-hat:")
+    print(max(diagnostics[, "Rhat"], na.rm = TRUE))
+
+    message("Parameters with R-hat above 1.01:")
+    print(sum(diagnostics[, "Rhat"] > 1.01, na.rm = TRUE))
+    message("Parameters requiring convergence improvement:")
+    
+    print(
+      diagnostics[
+        which(diagnostics[, "Rhat"] > 1.01),
+        c("mean", "sd", "n_eff", "Rhat"),
+        drop = FALSE
+      ]
+    )
+    message("Minimum effective sample size:")
+    print(min(diagnostics[, "n_eff"], na.rm = TRUE))
+
+    message("Stan sampler diagnostics:")
+    rstan::check_hmc_diagnostics(stan_fit)
+
+  } else {
+
+    message("Stan fit object not found.")
+    print(class(stan_fit))
+
   }
-  else if(output == as.character("both")){
-    growth_measures <- cbind(projections[[3]][[1]], projections[[3]][[2]])
-    colnames(growth_measures) <- c("measure", "estimate")
-    growth_measures[2, "measure"] <- "Expected change in viral amount"
-    growth_measures <- growth_measures[-1,]
-    forecast <- list()
-    forecast[["Forecast"]] <- projections[[1]][[2]]
-    forecast[["Growth summary"]] <- growth_measures
-    forecast[["Growth estimates"]] <- projections[[3]][[3]]
-  }  
-  
+
+  growth_measures <- cbind(
+    growth_summary$measure,
+    growth_summary$estimate
+  )
+
+  colnames(growth_measures) <- c("measure", "estimate")
+
+  growth_measures[2, "measure"] <-
+    "Expected change in viral amount"
+
+  growth_measures <- growth_measures[-1, , drop = FALSE]
+
+  # Check forecast output
+  message("EpiNow2 version: ",
+          packageVersion("EpiNow2"))
+
+  message("Requested credible intervals:")
+  print(CrI)
+
+  message("Forecast column names:")
+  print(colnames(forecast_data))
+
+  message("Forecast variables:")
+  print(unique(forecast_data$variable))
+
+  message("First rows of forecast data:")
+  print(head(forecast_data))
+
+  message("Growth summary:")
+  print(growth_summary)
+
+  # Inspect the implementation of growth classification
+  message("=== GROWTH CLASSIFICATION FUNCTIONS ===")
+
+  epi_namespace <- asNamespace("EpiNow2")
+
+  growth_functions <- grep(
+    "growth|trend|change",
+    ls(epi_namespace, all.names = TRUE),
+    value = TRUE,
+    ignore.case = TRUE
+  )
+
+  print(growth_functions)
+
+  for (function_name in growth_functions) {
+
+    obj <- get(function_name, envir = epi_namespace)
+
+    if (is.function(obj)) {
+      message("Function: ", function_name)
+      print(obj)
+    }
+
+  }
+
+  # Verify that all requested credible intervals are available
+  required_columns <- c(
+    paste0("lower_", round(CrI * 100)),
+    paste0("upper_", round(CrI * 100))
+  )
+
+  missing_columns <- setdiff(
+    required_columns,
+    colnames(forecast_data)
+  )
+
+  if (length(missing_columns) > 0) {
+    stop(
+      "Missing credible interval columns: ",
+      paste(missing_columns, collapse = ", ")
+    )
+  }
+
+  # Preserve the original output structure
+  if (output == "projections") {
+
+    forecast <- forecast_data
+
+  } else if (output == "estimates") {
+
+    forecast <- list(
+      "Growth summary" = growth_measures,
+      "Growth estimates" = growth_summary$numeric_estimate
+    )
+
+  } else if (output == "both") {
+
+    forecast <- list(
+      "Forecast" = forecast_data,
+      "Growth summary" = growth_measures,
+      "Growth estimates" = growth_summary$numeric_estimate
+    )
+
+  } else {
+
+    stop("Invalid output type: ", output)
+
+  }
+
   return(forecast)
 }
 
@@ -101,7 +257,7 @@ short_term_plot <- function(interval_num=40,
   cr_upper <- paste0("upper_", CrI)
   cr_lower <- paste0("lower_", CrI)
   
-  if(!(cr_upper %in% colnames(projections)) &&
+  if(!(cr_upper %in% colnames(projections)) ||
      !(cr_lower %in% colnames(projections))){
     stop("The ",paste0(CrI, "% "), "credible interval is not included in the projections.")
   }
@@ -122,17 +278,9 @@ short_term_plot <- function(interval_num=40,
   projections$type <- factor(projections$type, levels =
                                c(as.character(levels[[1]]), as.character(levels[[2]])))
 
-  for (col in colnames(projections)){
-    if (paste0("lower_",CrI) %in% col){
-      val <- 100 - CrI
-      col_name <- paste0("lower_", val)
-      projections[,`col_name`] <- projections %>% select(`col`)
-    }
-  }
   # set up CrI index
-  CrIs <- CrIp
+  CrIs <- CrI
   index <- 1
-  alpha_per_CrI <- 0.6 / (length(CrIs) - 1)
   
   # Set up ggplot object
   plot<- 
@@ -171,15 +319,19 @@ short_term_plot <- function(interval_num=40,
               lwd = 0.9)
   
   # plot CrIs
-  for (CrI in CrIs) {
-    up= 100 - CrI
-    bottom <- paste0("lower_", CrI)
-    top <-  paste0("upper_", up)
-    plot <- plot +
-      geom_ribbon(ggplot2::aes(ymin = .data[[bottom]], ymax = .data[[top]]), 
-                  alpha = 0.2, size = 0.05)
-    
-  }
+ 
+  bottom <- paste0("lower_", CrI)
+  top <- paste0("upper_", CrI)
+
+  plot <- plot + geom_ribbon(
+    ggplot2::aes(
+      ymin = .data[[bottom]],
+      ymax = .data[[top]]
+    ),
+    alpha = 0.2,
+    linewidth = 0.05
+  )
+
   # Set custom palette
   palette <- brewer.pal(name = "Dark2", n = 8)[c(1,3)]
   
@@ -202,7 +354,7 @@ short_term_plot <- function(interval_num=40,
   
   # Convert to plotly object
   plot <- plotly::ggplotly(plot, tooltip = c("date", "text", "median",
-                                             paste0("lower", "_", CrIs), paste0("upper", "_", 100 - CrIs)))
+                                             paste0("lower", "_", CrIs), paste0("upper", "_", CrIs)))
   
   
   # Set date display constraints
