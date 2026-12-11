@@ -29,9 +29,44 @@ ww_clean <- wastewater_prep(ww_data) %>%
 # Set epidemiological distributions
 reporting_delay <- NULL
 
-generation_time <- EpiNow2::example_generation_time
 
-incubation_period <- EpiNow2::example_incubation_period
+reporting_delay <- NULL
+
+# Generation time: Ganyani et al. (2020)
+# Original parameters from EpiNow2 v1.3.2
+generation_time <- EpiNow2::Gamma(
+  mean = EpiNow2::Normal(
+    mean = 3.6352716060355306,
+    sd = 0.7109351062333711
+  ),
+  sd = EpiNow2::Normal(
+    mean = 3.075314565037474,
+    sd = 0.7695177841309583
+  ),
+  max = 15
+)
+
+# Incubation period: Lauer et al. (2020)
+# Original parameters from EpiNow2 v1.3.2
+incubation_period <- EpiNow2::LogNormal(
+  meanlog = EpiNow2::Normal(
+    mean = 1.621,
+    sd = 0.0640
+  ),
+  sdlog = EpiNow2::Normal(
+    mean = 0.418,
+    sd = 0.0691
+  ),
+  max = 15
+)
+
+# Verify epidemiological distributions
+message("Generation time distribution:")
+print(generation_time)
+
+message("Incubation period distribution:")
+print(incubation_period)
+
 
 # Generate start date from end date
 end_date <- as.Date(last(ww_clean$date))
