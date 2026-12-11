@@ -46,7 +46,17 @@ jobs:
         env:
           GITHUB_PAT: ${{ secrets.GITHUB_PAT }}
       - uses: r-lib/actions/setup-pandoc@v2
+      - name: Install Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.160.1'
+          extended: true
 
+      - name: Verify Hugo installation
+        run: |
+          which hugo
+          hugo version
+          Rscript -e 'print(Sys.which("hugo")); print(blogdown::find_hugo())'
 
       - name: Download variant sheet for testing
         if: github.ref != 'refs/heads/master'
