@@ -70,7 +70,33 @@ short_term_forecast <- function(data,
   )
 
 
-  # Inspect forecast output for compatibility
+  # Extract parameter estimates using the current EpiNow2 API
+  forecast_data <- summary(
+    projections,
+    type = "parameters",
+    CrIs = CrI
+  )
+
+  # Extract growth estimates
+  growth_summary <- summary(
+    projections,
+    type = "snapshot",
+    CrIs = CrI
+  )
+
+  growth_measures <- cbind(
+    growth_summary$measure,
+    growth_summary$estimate
+  )
+
+  colnames(growth_measures) <- c("measure", "estimate")
+
+  growth_measures[2, "measure"] <-
+    "Expected change in viral amount"
+
+  growth_measures <- growth_measures[-1, , drop = FALSE]
+
+  # Check forecast output
   message("EpiNow2 version: ",
           packageVersion("EpiNow2"))
 
@@ -78,46 +104,61 @@ short_term_forecast <- function(data,
   print(CrI)
 
   message("Forecast column names:")
-  print(colnames(projections[[1]][[2]]))
+  print(colnames(forecast_data))
 
   message("Forecast variables:")
-  print(unique(projections[[1]][[2]]$variable))
-
-  message("Forecast types:")
-  print(unique(projections[[1]][[2]]$type))
+  print(unique(forecast_data$variable))
 
   message("First rows of forecast data:")
-  print(head(projections[[1]][[2]]))
+  print(head(forecast_data))
 
   message("Growth summary:")
-  print(projections[[3]])
+  print(growth_summary)
 
+  # Verify that all requested credible intervals are available
+  required_columns <- c(
+    paste0("lower_", round(CrI * 100)),
+    paste0("upper_", round(CrI * 100))
+  )
 
-  if(output == as.character("projections")){
-    forecast <-
-      # Obtain summarized projections
-      projections[[1]][[2]] 
-  }  
-  else if(output == as.character("estimates")){
-    growth_measures <- cbind(projections[[3]][[1]], projections[[3]][[2]])
-    colnames(growth_measures) <- c("measure", "estimate")
-    growth_measures[2, "measure"] <- "Expected change in viral amount"
-    growth_measures <- growth_measures[-1,]
-    forecast <- list()
-    forecast[["Growth summary"]] <- growth_measures
-    forecast[["Growth estimates"]] <- projections[[3]][[3]]
+  missing_columns <- setdiff(
+    required_columns,
+    colnames(forecast_data)
+  )
+
+  if (length(missing_columns) > 0) {
+    stop(
+      "Missing credible interval columns: ",
+      paste(missing_columns, collapse = ", ")
+    )
   }
-  else if(output == as.character("both")){
-    growth_measures <- cbind(projections[[3]][[1]], projections[[3]][[2]])
-    colnames(growth_measures) <- c("measure", "estimate")
-    growth_measures[2, "measure"] <- "Expected change in viral amount"
-    growth_measures <- growth_measures[-1,]
-    forecast <- list()
-    forecast[["Forecast"]] <- projections[[1]][[2]]
-    forecast[["Growth summary"]] <- growth_measures
-    forecast[["Growth estimates"]] <- projections[[3]][[3]]
-  }  
-  
+
+  # Preserve the original output structure
+  if (output == "projections") {
+
+    forecast <- forecast_data
+
+  } else if (output == "estimates") {
+
+    forecast <- list(
+      "Growth summary" = growth_measures,
+      "Growth estimates" = growth_summary$numeric_estimate
+    )
+
+  } else if (output == "both") {
+
+    forecast <- list(
+      "Forecast" = forecast_data,
+      "Growth summary" = growth_measures,
+      "Growth estimates" = growth_summary$numeric_estimate
+    )
+
+  } else {
+
+    stop("Invalid output type: ", output)
+
+  }
+
   return(forecast)
 }
 
