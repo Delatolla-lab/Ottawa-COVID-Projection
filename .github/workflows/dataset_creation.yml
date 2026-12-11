@@ -56,7 +56,9 @@ jobs:
       - name: Run short term ww projections 
         run: Rscript R/short_term_ww_projections.R  
 
+      
       - name: Commit and push files
+        if: github.ref == 'refs/heads/master'
         run: |
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
