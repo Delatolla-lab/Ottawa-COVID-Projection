@@ -111,8 +111,29 @@ message(
   max(ww_forecast[[1]]$date, na.rm = TRUE)
 )
 
-# Save projections
+
+# Save projection metadata
+ww_forecast_metadata <- list(
+  model_execution_date = Sys.Date(),
+  model_start_date = start_date,
+  model_end_date = end_date,
+  latest_observation_date = max(
+    ww_clean$date[!is.na(ww_clean$N1_N2_avg_clean)],
+    na.rm = TRUE
+  ),
+  forecast_end_date = max(
+    ww_forecast[[1]]$date,
+    na.rm = TRUE
+  ),
+  epinow2_version = as.character(
+    packageVersion("EpiNow2")
+  )
+)
+
+# Save projections and associated metadata
 save(
   ww_forecast,
+  ww_forecast_metadata,
   file = "Data/short_term_ww_proj.RData"
 )
+
