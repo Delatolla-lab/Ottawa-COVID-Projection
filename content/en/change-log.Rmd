@@ -2,26 +2,49 @@
 title: Changelog
 ---
 
-
 # V3.7.0
 2026-12-14
 
-- Restored automated updates of surveillance data and wastewater projections.
-- Updated Ottawa Public Health data retrieval to reflect changes in the source data services.
-- Updated the wastewater projection model for compatibility with EpiNow2 version 1.8.0.
-- Improved model convergence diagnostics and credible interval reporting.
+### Website modernization and navigation
+
+- Repositioned the website from COVID-19 surveillance to respiratory virus wastewater surveillance, presenting results for SARS-CoV-2, influenza A and respiratory syncytial virus (RSV).
+- Updated website titles, homepage content and bilingual navigation to reflect this broader surveillance scope.
 - Reorganized wastewater monitoring results into two dedicated pages:
   - [Wastewater visualization](/wastewater/).
   - [Wastewater projections](/ww-historic-performance/).
-- Moved wastewater growth estimates to the dedicated projection page.
+- Moved SARS-CoV-2 wastewater growth estimates to the dedicated projection page.
+- Removed historical wastewater projection performance figures from the public-facing website while retaining the underlying code.
+- Improved French translations and consistency between the English and French versions of the website.
+
+### Wastewater data processing and visualization
+
+- Improved the handling of missing measurements and untested samples while preserving reported zero values.
+- Ensured chronological ordering of wastewater measurements and improved data validation.
+- Replaced observation-based wastewater rolling averages with calendar-day rolling arithmetic means to account for historical changes in laboratory testing frequency.
+- Introduced minimum valid measurement requirements for rolling averages.
+- Updated the calculation of percentage changes in SARS-CoV-2 wastewater signals using consecutive, non-overlapping calendar-day windows.
+- Implemented pathogen-specific dynamic vertical axis scales based on the preceding six calendar months of wastewater data.
+- Improved date labels on wastewater graphs by including the year.
+- Harmonized the presentation of website generation, latest sample collection and latest data reporting dates.
+- Updated the [wastewater surveillance methodology](/model/#wastewater) to reflect current sample collection, laboratory analysis, data processing and reporting practices.
+- Updated graph descriptions, definitions and interpretation guidance.
+
+### Wastewater projections and statistical methodology
+
+- Updated the SARS-CoV-2 wastewater projection model for compatibility with EpiNow2 version 1.8.0.
+- Improved model convergence diagnostics and credible interval reporting.
+- Improved the handling of irregular sampling intervals and missing daily observations in the projection model.
 - Added a [wastewater projection methodology](/ww-projection-methodology/) page describing the statistical model, assumptions and limitations.
 - Added reference dates for wastewater projections, including the latest observation, model execution date and forecast period.
 - Added an automatic warning when wastewater projections are outdated.
-- Updated the [wastewater surveillance methodology](/model/#wastewater) to reflect current sample collection, laboratory analysis and reporting practices.
-- Improved date labels on wastewater graphs by including the year.
-- Improved French translations and bilingual website navigation.
-- Improved the reliability of automated data retrieval and website updates.
-- Removed historical wastewater projection performance figures from the public-facing website while retaining the underlying code.
+- Clarified the interpretation of wastewater growth estimates and their associated uncertainty.
+
+### Automated updates and technical improvements
+
+- Restored automated updates of surveillance data and wastewater projections.
+- Updated Ottawa Public Health data retrieval to reflect changes in the source data services.
+- Improved the reliability of automated data retrieval and website generation.
+- Improved workflow error handling to reduce the risk of losing previously generated projections when model execution fails.
 - Optimized the automated update schedule to run on Monday, Tuesday and Wednesday evenings, in accordance with laboratory data availability.
 
 # V3.6.0
@@ -311,12 +334,15 @@ Key parameters:
 
 # Roadmap
 
-The main purpose of this site is to visualize Ottawa-based projections for models performed by other teams.
+The website aims to provide accessible, reliable and timely information on respiratory virus circulation in Ottawa through wastewater surveillance.
 
-- Review and update model parameters based on recent published studies. Priories for review:
-    - ventilated patients
-    - deaths
-- Add plot for observed hospital census trend, with estimated doubling time. 
+Future developments include:
+
+- Development and validation of short-term wastewater projections for influenza A and RSV.
+- Evaluation of pathogen-specific model parameters and forecasting performance.
+- Further improvements to wastewater data visualization and interpretation.
+- Continued improvements to automated data processing, quality control and website reliability.
+- Continued development of accessible bilingual public health information.
 
 
 
