@@ -409,7 +409,7 @@ sheet <- variant_sheet %>%
 
 ### Influenza viruses
 
-Wastewater samples collected on Wednesdays, Fridays and Sundays are analyzed for influenza A virus (IAV) and influenza B virus (IBV).
+The influenza A virus (IAV) surveillance results presented below are based on wastewater samples collected on Wednesdays, Fridays and Sundays.
 
 The plot below illustrates the measured influenza A wastewater viral signal and its 7-day rolling mean, providing an indication of changes in community viral circulation over time.
 
