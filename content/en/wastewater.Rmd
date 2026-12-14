@@ -475,6 +475,6 @@ You can learn more about wastewater epidemiology and its role in COVID-19 survei
 
 \* Percent positivity refers to the percentage of individuals tested for either COVID-19 infection or influenza A infection in a given day that test positive.
 
-\* A central question in wastewater epidemiology is determining the proportion of the wastewater that is actually from humans and the proportion that is rain water, snow melt etc. To address this issue, viral copy data is thus normalized using a seasonally stable fecal biomarker; pepper mild mottle virus (PMMoV). See [methods](/model/) for more details.
+\* One of the challenges in wastewater epidemiology is accounting for variations in the dilution of human fecal material in wastewater, particularly due to rainfall and snowmelt. To account for this variability, viral concentrations are normalized using a fecal biomarker, pepper mild mottle virus (PMMoV). See the [Methods](/model/) page for more information.
 
-\^ Percent change in 7-day average is calculated by comparing the 7-day average (previous day 1 to 7) with a lagged 7-day average (days 8 to 14).
+\* The percentage change in the 7-day average is calculated by comparing the average of the most recent seven days (days 1 to 7) with that of the preceding seven days (days 8 to 14).
