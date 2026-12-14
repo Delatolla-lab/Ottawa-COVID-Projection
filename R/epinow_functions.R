@@ -89,67 +89,103 @@ short_term_forecast <- function(data,
   )
 
 
-  # Assess Stan model convergence
-  message("=== MODEL CONVERGENCE DIAGNOSTICS ===")
+ # Assess Stan model convergence
+message("=== MODEL CONVERGENCE DIAGNOSTICS ===")
 
-  stan_fit <- projections$fit
+stan_fit <- projections$fit
 
-  message("Fit object class:")
-  print(class(stan_fit))
+if (is.list(stan_fit)) {
+  stan_fit <- stan_fit[["fit"]]
+}
 
-  if (is.list(stan_fit)) {
-    stan_fit <- stan_fit[["fit"]]
-  }
+if (inherits(stan_fit, "stanfit")) {
 
-  if (inherits(stan_fit, "stanfit")) {
+  diagnostics <- rstan::summary(stan_fit)$summary
 
-    diagnostics <- rstan::summary(stan_fit)$summary
+  high_rhat <- which(
+    diagnostics[, "Rhat"] > 1.01
+  )
 
-    message("Maximum R-hat:")
-    print(max(diagnostics[, "Rhat"], na.rm = TRUE))
+  message(
+    "Maximum R-hat: ",
+    max(diagnostics[, "Rhat"], na.rm = TRUE)
+  )
 
-    message("Parameters with R-hat above 1.01:")
-    print(sum(diagnostics[, "Rhat"] > 1.01, na.rm = TRUE))
-    message("Parameters requiring convergence improvement:")
-    
+  message(
+    "Parameters with R-hat above 1.01: ",
+    length(high_rhat)
+  )
+
+  if (length(high_rhat) > 0) {
+
+    message(
+      "Parameters requiring convergence improvement:"
+    )
+
     print(
       diagnostics[
-        which(diagnostics[, "Rhat"] > 1.01),
+        high_rhat,
         c("mean", "sd", "n_eff", "Rhat"),
         drop = FALSE
       ]
     )
-    message("Minimum effective sample size:")
-    print(min(diagnostics[, "n_eff"], na.rm = TRUE))
-
-    message("Stan sampler diagnostics:")
-    rstan::check_hmc_diagnostics(stan_fit)
-
-  } else {
-
-    message("Stan fit object not found.")
-    print(class(stan_fit))
 
   }
 
-  growth_measures <- cbind(
-    growth_summary$measure,
-    growth_summary$estimate
+  message(
+    "Minimum effective sample size: ",
+    min(diagnostics[, "n_eff"], na.rm = TRUE)
   )
 
-  colnames(growth_measures) <- c("measure", "estimate")
+  message("Stan sampler diagnostics:")
+  rstan::check_hmc_diagnostics(stan_fit)
 
-  growth_measures[2, "measure"] <-
-    "Expected change in viral amount"
+} else {
 
-  growth_measures <- growth_measures[-1, , drop = FALSE]
+  warning(
+    "Stan fit object not found. ",
+    "Model convergence could not be assessed."
+  )
 
-  # Check forecast output
-  message("EpiNow2 version: ",
-          packageVersion("EpiNow2"))
+}
 
-  message("Requested credible intervals:")
-  print(CrI)
+  # Adapt growth indicators to wastewater surveillance
+  growth_measures <- cbind(
+    measure = as.character(growth_summary$measure),
+    estimate = as.character(growth_summary$estimate)
+  )
+  
+  # Remove estimated infections, which are not directly
+  # interpretable from normalized wastewater viral signals.
+  growth_measures <- growth_measures[
+    growth_measures[, "measure"] != "New infections per day",
+    ,
+    drop = FALSE
+  ]
+  
+  # Adapt terminology without relying on row positions.
+  growth_measures[
+    growth_measures[, "measure"] == "Expected change in reports",
+    "measure"
+  ] <- "Expected change in viral amount"
+
+# Report model output
+message("EpiNow2 version: ", packageVersion("EpiNow2"))
+
+message(
+  "Requested credible intervals: ",
+  paste(CrI * 100, collapse = ", "),
+  "%"
+)
+
+message("Growth summary:")
+print(growth_summary)
+
+# Optional diagnostics for future EpiNow2 compatibility checks.
+# Set to TRUE when investigating changes in model outputs.
+debug_epinow2 <- FALSE
+
+if (debug_epinow2) {
 
   message("Forecast column names:")
   print(colnames(forecast_data))
@@ -160,10 +196,6 @@ short_term_forecast <- function(data,
   message("First rows of forecast data:")
   print(head(forecast_data))
 
-  message("Growth summary:")
-  print(growth_summary)
-
-  # Inspect the implementation of growth classification
   message("=== GROWTH CLASSIFICATION FUNCTIONS ===")
 
   epi_namespace <- asNamespace("EpiNow2")
@@ -188,6 +220,7 @@ short_term_forecast <- function(data,
 
   }
 
+}
   # Verify that all requested credible intervals are available
   required_columns <- c(
     paste0("lower_", round(CrI * 100)),
