@@ -52,7 +52,13 @@ jobs:
           cache-version: 1
         env:
           GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
-
+          
+      - name: Check renv synchronization
+        if: ${{ github.ref != 'refs/heads/master' }}
+        run: |
+          Rscript -e 'renv::status()'
+          Rscript -e 'sessionInfo()'
+          
       - name: Download variant sheet from Google Drive
         run: |
           curl --fail --location --retry 5 --retry-delay 10 \
