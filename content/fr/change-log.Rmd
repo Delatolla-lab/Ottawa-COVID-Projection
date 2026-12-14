@@ -24,6 +24,7 @@ title: Historique des modifications
 - Amélioration de la fiabilité de la récupération automatisée des données et de l'actualisation du site Web.
 - Amélioration de la gestion des erreurs temporaires des sources de données.
 - Retrait des graphiques historiques de performance des projections de l'interface publique, tout en conservant le code associé.
+- Optimisation du calendrier d'actualisation automatique du site Web, avec des mises à jour programmées les lundis, mardis et mercredis soir, en fonction de la disponibilité des résultats de laboratoire.
 
 # V3.6.0
 2022-02-24
