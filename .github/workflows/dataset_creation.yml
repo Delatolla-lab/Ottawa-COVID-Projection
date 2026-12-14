@@ -7,7 +7,7 @@ name: Dataset-creation
 # Runs daily at 19:30 UTC
 on:
   schedule:
-    - cron: "30 19 * * *"
+    - cron: "30 19 * * 1-4"
   workflow_dispatch:
 
 concurrency:
