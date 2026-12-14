@@ -184,10 +184,33 @@ time <- .POSIXct(Sys.time(), "America/New_York")
 wwintro<- insert_translation(localization_data, lang, "WWIntro", c(format(time, '%d %B, %Y, %X')))
 end_transition_out <- insert_translation(localization_data, lang, "end_transition_out", c(format(time, '%d %B, %Y, %X')))
 curr_day <- as.Date(time)
-collect_date <- max(as.Date(ott_observed_waste$sampleDate), na.rm = TRUE)
-wwcollectdate<- insert_translation(localization_data, lang, "WWCollectDate", c(format(collect_date, '%d %B, %Y')))
-# Previous analysis-date label disabled: curr_day is the website generation date.
-# wwanalysesdate<- insert_translation(localization_data, lang, "WWAnalysesDate", c(format(curr_day, '%d %B, %Y')))
+collect_date <- max(
+  as.Date(ott_observed_waste$sampleDate),
+  na.rm = TRUE
+)
+
+wwcollectdate <- insert_translation(
+  localization_data,
+  lang,
+  "WWCollectDate",
+  format(collect_date, "%d %B, %Y")
+)
+
+report_dates <- as.Date(waste_clean$reportDate)
+
+wwanalysesdate <- insert_translation(
+  localization_data,
+  lang,
+  "WWAnalysesDate",
+  if (any(!is.na(report_dates))) {
+    format(
+      max(report_dates, na.rm = TRUE),
+      "%d %B, %Y"
+    )
+  } else {
+    "Unavailable"
+  }
+)
 ```
 
 `r end_transition_out`
@@ -196,7 +219,7 @@ wwcollectdate<- insert_translation(localization_data, lang, "WWCollectDate", c(f
 
 `r wwcollectdate`
 
-Website generated on `r format(curr_day, "%d %B, %Y")`.
+`r wwanalysesdate`
 
 Wastewater samples are collected over a 24-hour period, seven days a week. Samples collected on Wednesdays, Fridays and Sundays are analyzed for SARS-CoV-2, influenza A, influenza B and respiratory syncytial virus (RSV).
 
