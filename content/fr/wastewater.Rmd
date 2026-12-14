@@ -189,7 +189,6 @@ time <- .POSIXct(Sys.time(), "America/New_York")
 wwintro <- insert_translation(localization_data, lang, "WWIntro", format_datetime_fr(time))
 end_transition_out <- insert_translation(localization_data, lang, "end_transition_out", c(format(time, "%d %B, %Y, %X")))
 curr_day <- as.Date(time)
-collect_date <- as.Date(last(ww_covid_waste$date))
 collect_date <- max(
   as.Date(ott_observed_waste$sampleDate),
   na.rm = TRUE
@@ -232,6 +231,10 @@ Les échantillons d'eaux usées sont collectés sur une période de 24 heures, s
 
 Les résultats des analyses en laboratoire sont généralement disponibles le mardi. Le site Web vérifie automatiquement la disponibilité de nouvelles données de surveillance les lundis, mardis et mercredis soir (heure locale d'Ottawa). Les mises à jour peuvent être retardées si les résultats ne satisfont pas aux critères d'assurance qualité et de contrôle qualité.
 
+Les graphiques ci-dessous présentent les mesures individuelles des signaux viraux dans les eaux usées ainsi que leurs moyennes mobiles arithmétiques sur 7 jours. Ces moyennes sont calculées à partir des mesures valides disponibles sur une période de sept jours calendaires, comprenant la date de prélèvement de référence et les six jours précédents. Un minimum de deux mesures valides est requis. Les valeurs égales à zéro sont conservées, tandis que les mesures manquantes sont exclues sans interpolation.
+
+Consultez la page [Méthodes](/fr/model/#wastewater) pour davantage d'informations sur le traitement et l'interprétation des données.
+
 La surveillance des eaux usées permet de suivre la circulation de différents agents pathogènes au sein de la population, indépendamment du recours aux tests diagnostiques individuels.
 
 Les signaux viraux mesurés dans les eaux usées fournissent des informations complémentaires aux données cliniques et épidémiologiques. Cette approche permet de suivre les tendances de circulation des virus respiratoires dans la communauté et peut contribuer à la détection précoce d'une augmentation de l'activité virale.
@@ -256,8 +259,6 @@ Le financement provincial a pris fin en juillet 2024, et la surveillance des eau
 
 Sur les appareils mobiles, il est recommandé d'utiliser le mode paysage pour faciliter la consultation des graphiques. Les options d'affichage situées en haut des graphiques permettent notamment de zoomer et de naviguer dans les données.
 
-Dernière date de publication des données : `r format_datetime_fr(as.Date(tail(waste_clean$reportDate, n=1)), date_only=TRUE)`. Consultez la page [Méthodes](/fr/model/#wastewater) pour davantage d'informations sur la publication des données.
-
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
 new_ott_covid_waste <- copy(ww_covid_waste)
 temp_data <- new_ott_covid_waste %>% subset(!is.na(N1_N2_avg_omit))
@@ -280,7 +281,7 @@ p <- reworked_figure(xaxis = "date", yaxis = list(daily_viral_signal_call, daily
 ), data = new_ott_covid_waste, date_constraint = TRUE, ticks = FALSE, constraint_val = 40, ticklabels = "%d/%m/%y")
 
 recent_covid <- new_ott_covid_waste %>% 
-  filter(date >= max(date, na.rm = TRUE) - 40)
+  filter(date >= (max(date, na.rm = TRUE) %m-% months(6)))
 max_val <- max(c(recent_covid$N1_N2_avg_clean, recent_covid$N1_N2_avg_omit, recent_covid$N1_N2_7_day), na.rm = TRUE)
 y_upper <- ifelse(is.finite(max_val) && max_val > 0, max_val * 1.15, 0.0001)
 
@@ -422,7 +423,7 @@ sheet <- variant_sheet %>%
 
 ---
 
-### Virus de la grippe
+### Virus de la grippe A (IAV)
 
 Les résultats de surveillance du virus de la grippe A (IAV) présentés ci-dessous reposent sur les échantillons d'eaux usées collectés les mercredis, vendredis et dimanches.
 
@@ -443,7 +444,29 @@ p <- reworked_figure(xaxis = "date", yaxis = list(daily_infa_signal, infa_7_day)
   title = "<b>Signal viral de la grippe A dans les eaux usées, Ottawa</b>"
 ), data = inf_data, date_constraint = TRUE, ticks = FALSE, constraint_val = 40, ticklabels = "%d/%m/%y")
 
-p <- layout(p, yaxis = list(range = c(0, 0.0001350000), exponentformat = "none", tickformat = ".5f"))
+recent_infa <- inf_data %>%
+  filter(date >= (max(date, na.rm = TRUE) %m-% months(6)))
+
+max_val <- max(
+  c(recent_infa$InfA, recent_infa$InfA_7_day),
+  na.rm = TRUE
+)
+
+y_upper <- ifelse(
+  is.finite(max_val) && max_val > 0,
+  max_val * 1.15,
+  0.0001
+)
+
+p <- layout(
+  p,
+  yaxis = list(
+    range = c(0, y_upper),
+    exponentformat = "none",
+    tickformat = ".7f"
+  )
+)
+
 p
 ```
 
@@ -459,7 +482,29 @@ Consultez les [données de surveillance des virus respiratoires au Canada](https
 
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
 p <- reworked_figure(xaxis = "date", yaxis = list(daily_rsv_signal, rsv_7_day), titles = c(y = "Copies virales normalisées du VRS*", y2 = "", x = "Date", title = "<b>Signal viral du VRS dans les eaux usées, Ottawa</b>"), data = inf_data, date_constraint = TRUE, ticks = FALSE, constraint_val = 40, ticklabels = "%d/%m/%y")
-p <- layout(p, yaxis = list(range = c(0, 0.0008500), exponentformat = "none", tickformat = ".5f"))
+recent_rsv <- inf_data %>%
+  filter(date >= (max(date, na.rm = TRUE) %m-% months(6)))
+
+max_val <- max(
+  c(recent_rsv$RSV, recent_rsv$RSV_7_day),
+  na.rm = TRUE
+)
+
+y_upper <- ifelse(
+  is.finite(max_val) && max_val > 0,
+  max_val * 1.15,
+  0.0001
+)
+
+p <- layout(
+  p,
+  yaxis = list(
+    range = c(0, y_upper),
+    exponentformat = "none",
+    tickformat = ".7f"
+  )
+)
+
 p
 ```
 
@@ -493,14 +538,8 @@ Les résultats de surveillance sont mis à la disposition du public afin de sout
 
 ## Définitions
 
-\* Une moyenne mobile sur 7 jours permet de représenter les tendances du signal viral sur une période de sept jours en atténuant les fluctuations à court terme.
+**Moyenne mobile sur 7 jours :** Moyenne arithmétique des mesures valides disponibles sur une période de sept jours calendaires, comprenant la date de prélèvement de référence et les six jours précédents. Un minimum de deux mesures valides est requis. Les mesures manquantes sont exclues, tandis que les valeurs égales à zéro sont conservées.
 
-\* Les copies virales normalisées correspondent au signal viral mesuré après normalisation par le virus de la marbrure légère du piment (Pepper Mild Mottle Virus, PMMoV).
+**Copies virales normalisées (*) :** L'un des enjeux de l'épidémiologie des eaux usées consiste à tenir compte des variations de dilution des matières fécales humaines dans les eaux usées, notamment en raison des précipitations et de la fonte des neiges. Pour tenir compte de cette variabilité, les mesures virales sont normalisées à l'aide d'un biomarqueur fécal, le virus de la marbrure légère du piment (Pepper Mild Mottle Virus, PMMoV). Le signal viral normalisé correspond au nombre de copies de la cible virale par copie de PMMoV. Consultez la page [Méthodes](/fr/model/) pour davantage d'informations.
 
-\* Pour les nouveaux cas, la date de déclaration correspond à la date à laquelle le résultat du test est communiqué par le laboratoire. La date de l'épisode correspond à la date approximative de l'infection par le SARS-CoV-2, estimée à partir des informations disponibles : date d'apparition des symptômes, date du test ou date de déclaration.
-
-\* Le taux de positivité correspond au pourcentage de personnes testées pour une infection par le SARS-CoV-2 ou le virus de la grippe A dont le résultat est positif.
-
-\* L'un des enjeux de l'épidémiologie des eaux usées consiste à tenir compte des variations de dilution des matières fécales humaines dans les eaux usées, notamment en raison des précipitations et de la fonte des neiges. Pour tenir compte de cette variabilité, les concentrations virales sont normalisées à l'aide d'un biomarqueur fécal, le PMMoV. Consultez la page [Méthodes](/fr/model/) pour davantage d'informations.
-
-\* Le pourcentage de variation de la moyenne sur 7 jours est calculé en comparant la moyenne des sept derniers jours (jours 1 à 7) à celle des sept jours précédents (jours 8 à 14).
+**Pourcentage de variation de la moyenne mobile sur 7 jours :** Pourcentage de variation entre la moyenne de la fenêtre calendaire des sept derniers jours et celle de la fenêtre immédiatement précédente, également de sept jours. Un minimum de deux mesures valides est requis dans chacune des fenêtres. Le pourcentage de variation n'est pas calculé lorsque la moyenne de la fenêtre précédente est égale à zéro.
