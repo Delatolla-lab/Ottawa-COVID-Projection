@@ -88,18 +88,20 @@ if (exists("ww_forecast_metadata")) {
     sep = ""
   )
 
-  if (Sys.Date() > metadata$forecast_end_date) {
-
     cat(
-      "> **Attention : projections obsolètes.** ",
-      "La période de projection est terminée. ",
-      "Ces estimations pourraient ne plus refléter ",
-      "les tendances virales actuelles dans les eaux usées.",
-      "\n\n",
+      '<div id="forecast-expiry-warning" ',
+      'data-expiry="',
+      format(metadata$forecast_end_date, "%Y-%m-%d"),
+      '" style="display:none; border-left:4px solid #d97706; ',
+      'background-color:#fff7ed; color:#7c2d12; ',
+      'padding:12px; margin:15px 0;">',
+      '<strong>Attention : projections obsolètes.</strong> ',
+      'La période de projection est terminée. ',
+      'Ces estimations pourraient ne plus refléter ',
+      'les tendances virales actuelles dans les eaux usées.',
+      '</div>\n\n',
       sep = ""
     )
-
-  }
 
 } else {
 
@@ -113,7 +115,7 @@ if (exists("ww_forecast_metadata")) {
 
 }
 ```
-
+<script src="/js/forecast-expiry.js" defer></script>
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
 
 ww_normalized <- ww_clean %>%
