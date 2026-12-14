@@ -1,6 +1,6 @@
 baseURL = "https://613covid.ca"
 DefaultContentLanguage = "en"
-languageCode = "en-us"
+languageCode = "en-ca"
 title = "Ottawa Respiratory Viruses"
 theme = "hugo-lithium"
 googleAnalytics = ""
@@ -12,12 +12,22 @@ publishDir = "docs"
   [languages.en]
     contentDir = "./content/en"
     languageName = "English"
+    languageCode = "en-ca"
+    title = "Ottawa Respiratory Viruses"
     weight = 1
+
+    [languages.en.params]
+      description = "Wastewater surveillance of respiratory viruses in Ottawa, Canada."
+
   [languages.fr]
     contentDir = "./content/fr"
-    languageName = "French"
+    languageName = "Français"
+    languageCode = "fr-ca"
+    title = "Virus respiratoires à Ottawa"
     weight = 2
 
+    [languages.fr.params]
+      description = "Surveillance des virus respiratoires dans les eaux usées à Ottawa, Canada."
 
 [permalinks]
     post = "/:year/:month/:day/:slug/"
@@ -67,9 +77,9 @@ publishDir = "docs"
     weight = 6
 
 [params]
-    description = "Ottawa COVID-19 hospital projections."
+    description = "Wastewater surveillance of respiratory viruses in Ottawa, Canada."
 
-    # options for highlight.js (version, additional languages, and theme)
+    # options for highlight.js
     highlightjsVersion = "9.12.0"
     highlightjsCDN = "//cdnjs.cloudflare.com/ajax/libs"
     highlightjsLang = ["r", "yaml"]
