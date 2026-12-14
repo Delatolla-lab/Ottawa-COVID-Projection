@@ -197,7 +197,9 @@ wwanalysesdate<- insert_translation(localization_data, lang, "WWAnalysesDate", c
 
 `r wwanalysesdate`
 
-The website is updated on Wednesdays at approximately 5 p.m. Updates can be delayed if measurements do not pass quality assurance and quality control checks.
+Wastewater samples are collected over a 24-hour period, seven days a week. Samples collected on Wednesdays, Fridays and Sundays are analyzed for SARS-CoV-2, influenza A, influenza B and respiratory syncytial virus (RSV).
+
+Laboratory results are generally available on Tuesdays. The website is automatically updated from Monday to Wednesday to incorporate newly available surveillance data. Updates may be delayed if measurements do not meet quality assurance and quality control criteria.
 
 For mobile users, dragging the plot while in landscape mode will allow you to view current data. Using the display options at the top allows you to modify the view by zooming in and out of the plot.
 
@@ -381,11 +383,7 @@ sheet <- variant_sheet %>%
 
 ---
 
-### Influenza virus
-
-Samples are screened for influenza A virus (IAV) once a week during the summer period (April to September). Samples are screened daily for IAV and influenza B virus (IBV) during the winter period (October to March). The website and plots are updated the day after processing.
-
-The next plot illustrate the 7-day rolling mean in daily IAV wastewater viral signal. This number is the average of a week's daily readings.
+### Influenza viruses
 
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
 # Create subset of data with only needed columns. Subset is needed so only valid columns are checked for NA, other columns would cause unnecessary trimming.
@@ -401,11 +399,13 @@ p <- layout(p, yaxis = list(range = c(0, 0.0001350000), exponentformat="none", t
 p
 ```
 
-### Respiratory Syncytial Virus Infection (RSV)
+### Respiratory syncytial virus (RSV)
 
-Samples are screened daily for respiratory syncytial virus (RSV) during the winter period (October to March). This test does not differentiate between RSV A and RSV B strains. The website and plots are updated the day after processing.
+Wastewater samples collected on Wednesdays, Fridays and Sundays are analyzed for respiratory syncytial virus (RSV). The assay does not differentiate between RSV A and RSV B.
 
-The next plots illustrate the 7-day rolling mean in daily RSV wastewater viral signal. This number is the average of a week's daily readings. RSV is not a reportable disease, meaning that it does not fall under the list of diseases of public health significance in Ontario as designated by the Minister of Health$^1$. Nevertheless, RSV has been identified as a disease that could benefit from wastewater-based surveillance given its contribution to seasonal emergency department visits and hospitalizations among young children and to outbreaks in healthcare institutions such as long-term care homes. Visit [Respiratory Virus Detections](https://www.canada.ca/en/public-health/services/surveillance/respiratory-virus-detections-canada.html) in Canada for more information on RSV surveillance.
+The plot below illustrates the measured RSV wastewater viral signal and its 7-day rolling mean. Wastewater surveillance provides complementary information on community RSV circulation and may support the early identification of seasonal increases in viral activity.
+
+Visit [Respiratory Virus Detections in Canada](https://www.canada.ca/en/public-health/services/surveillance/respiratory-virus-detections-canada.html) for more information on RSV surveillance.
 
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
 p <- reworked_figure(xaxis = "date", yaxis = list(daily_rsv_signal, rsv_7_day), titles = c(y = "Normalized RSV viral copies*", y2 = "", x = "Date", title = "<b>RSV wastewater viral signal, Ottawa</b>"), data = inf_data, date_constraint = TRUE, ticks = FALSE, constraint_val = 40, ticklabels = "%b %d, %y")
@@ -417,7 +417,11 @@ p
 
 ## Interpretation cautions
 
-The accuracy and reliability of SARS-CoV-2, influenza and RSV wastewater testing is improving as scientists understand the role of factors such as differences in sewage systems and laboratory protocols. Nonetheless, we recommend caution when interpreting daily or less then 3-day variation in the viral signal while evaluation of the methodology in public health surveillance is ongoing. Research is underway to arrive at a more precise estimate of sensitivity. For influenza and RSV, the level of detection is currently unknown as less than a year's worth of data has been collected, but evaluation is ongoing. Thus, direct comparisons between wastewater signal levels for the 3 viruses is not recommended at this time. COVID-19, influenza and RSV wastewater signal is helpful when interpreted alongside other surveillance measures, taking into consideration the strengths and limitations of each measure. It is most promising as an early indicator$^2$ of community viral activity and illness and may serve as a warning in advance of increased care-seeking, outbreaks and hospitalizations.
+Wastewater surveillance provides complementary information on the circulation of respiratory viruses within the community. The interpretation of wastewater viral signals remains influenced by factors such as sampling frequency, wastewater characteristics, laboratory methods, viral shedding patterns and analytical variability.
+
+Short-term fluctuations in viral signals should be interpreted with caution. Rolling averages can help identify broader temporal trends. Direct comparisons of normalized viral signal magnitudes between different pathogens are not recommended because viral shedding characteristics and analytical recovery may differ.
+
+Wastewater surveillance results should be interpreted alongside other public health surveillance indicators, taking into consideration the strengths and limitations of each approach. Wastewater monitoring may provide an early indication of changes in community viral circulation before increases in healthcare visits, outbreaks or hospitalizations.
 
 Visit the Ottawa Public Health [Respiratory and Enteric Surveillance Report](https://www.ottawapublichealth.ca/en/reports-research-and-statistics/flu-report.aspx) for more information on Ottawa's public health surveillance of respiratory and enteric viruses.
 
