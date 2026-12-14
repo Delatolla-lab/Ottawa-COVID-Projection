@@ -22,14 +22,13 @@ publishDir = "docs"
 [permalinks]
     post = "/:year/:month/:day/:slug/"
 
-
 [[menu.main]]
     name = "wastewater"
     url = "/wastewater/"
     weight = 3
 
 [[menu.main]]
-    name = "ww_surv"
+    name = "ww_viz"
     url = "/wastewater/"
     parent = "wastewater"
     weight = 1
