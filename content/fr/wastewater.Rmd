@@ -228,9 +228,9 @@ wwanalysesdate <- insert_translation(
 `r wwanalysesdate`
 
 
-Les échantillons d'eaux usées sont collectés sur une période de 24 heures, sept jours sur sept. Les échantillons collectés les mercredis, vendredis et dimanches sont analysés pour le SARS-CoV-2, les virus de la grippe A et B, ainsi que le virus respiratoire syncytial (VRS).
+Les échantillons d'eaux usées sont collectés sur une période de 24 heures, sept jours sur sept. Les échantillons collectés les mercredis, vendredis et dimanches sont analysés pour le SARS-CoV-2, les virus de la grippe A et B ainsi que le virus respiratoire syncytial (VRS).
 
-Les résultats des analyses en laboratoire sont généralement disponibles le mardi. Le site Web est automatiquement actualisé du lundi au mercredi afin d'intégrer les nouvelles données de surveillance disponibles. Les mises à jour peuvent être retardées si les résultats ne satisfont pas aux critères d'assurance qualité et de contrôle qualité.
+Les résultats des analyses en laboratoire sont généralement disponibles le mardi. Le site Web vérifie automatiquement la disponibilité de nouvelles données de surveillance les lundis, mardis et mercredis soir (heure locale d'Ottawa). Les mises à jour peuvent être retardées si les résultats ne satisfont pas aux critères d'assurance qualité et de contrôle qualité.
 
 La surveillance des eaux usées permet de suivre la circulation de différents agents pathogènes au sein de la population, indépendamment du recours aux tests diagnostiques individuels.
 
