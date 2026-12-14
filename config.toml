@@ -1,7 +1,7 @@
 baseURL = "https://613covid.ca"
 DefaultContentLanguage = "en"
 languageCode = "en-us"
-title = "Ottawa COVID19"
+title = "Ottawa Respiratory Viruses"
 theme = "hugo-lithium"
 googleAnalytics = ""
 disqusShortname = ""
