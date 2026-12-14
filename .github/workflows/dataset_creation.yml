@@ -58,6 +58,9 @@ jobs:
         run: |
           Rscript -e 'renv::status()'
           Rscript -e 'sessionInfo()'
+          Rscript -e 'print(.libPaths())'
+          Rscript -e 'print(getOption("repos"))'
+          Rscript -e 'renv::diagnostics()'
           
       - name: Download variant sheet from Google Drive
         run: |
