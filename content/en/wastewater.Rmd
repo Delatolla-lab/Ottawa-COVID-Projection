@@ -223,7 +223,7 @@ wwanalysesdate <- insert_translation(
 
 Wastewater samples are collected over a 24-hour period, seven days a week. Samples collected on Wednesdays, Fridays and Sundays are analyzed for SARS-CoV-2, influenza A, influenza B and respiratory syncytial virus (RSV).
 
-Laboratory results are generally available on Tuesdays. The website is automatically updated from Monday to Wednesday to incorporate newly available surveillance data. Updates may be delayed if measurements do not meet quality assurance and quality control criteria.
+Laboratory results are generally available on Tuesdays. The website automatically checks for new surveillance data on Monday, Tuesday and Wednesday evenings (Ottawa local time). Updates may be delayed if measurements do not meet quality assurance and quality control criteria.
 
 For mobile users, dragging the plot while in landscape mode will allow you to view current data. Using the display options at the top allows you to modify the view by zooming in and out of the plot.
 
