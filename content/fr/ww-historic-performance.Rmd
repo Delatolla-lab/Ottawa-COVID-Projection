@@ -1,0 +1,284 @@
+
+---
+title: "Projections des signaux viraux dans les eaux usées"
+output: html_document
+params:
+    lang: "fr"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+library(tidyverse)
+library(ggplot2)
+library(EpiNow2)
+library(stringr)
+library(purrr)
+library(lubridate)
+library(plotly)
+library(RColorBrewer)
+library(zoo)
+
+source("../../R/epinow_functions.R")
+source("../../R/wastewater.R")
+source("../../R/observed_data.R")
+
+ww_current_data <-
+  read.csv("https://raw.githubusercontent.com/Big-Life-Lab/PHESD/main/Wastewater/Ottawa/Data/wastewater_virus.csv")
+
+ww_clean <- wastewater_prep(ww_current_data) %>%
+  select(date, N1_N2_avg, N1_N2_avg_clean) %>%
+  mutate(date = as.Date(date)) %>%
+  arrange(date)
+
+load("../../Model Validation/ww_projections_development/Data/historic_ww_proj.RData")
+load("../../Data/short_term_ww_proj.RData")
+
+format_date_fr <- function(x) {
+
+  mois <- c(
+    "janvier", "février", "mars", "avril",
+    "mai", "juin", "juillet", "août",
+    "septembre", "octobre", "novembre", "décembre"
+  )
+
+  x <- as.Date(x)
+
+  paste(
+    as.integer(format(x, "%d")),
+    mois[as.integer(format(x, "%m"))],
+    format(x, "%Y")
+  )
+}
+```
+
+Pour plus d'informations sur le modèle statistique, les hypothèses et les limites des projections, consultez la [méthodologie des projections des eaux usées](/fr/ww-projection-methodology/).
+
+## Projections actuelles des eaux usées
+
+```{r projection-metadata, echo=FALSE, warning=FALSE, message=FALSE, results='asis'}
+
+if (exists("ww_forecast_metadata")) {
+
+  metadata <- ww_forecast_metadata
+
+  cat(
+    "**Dernière observation dans les eaux usées :** ",
+    format_date_fr(metadata$latest_observation_date),
+    "\n\n",
+    sep = ""
+  )
+
+  cat(
+    "**Dernière mise à jour du modèle :** ",
+    format_date_fr(metadata$model_execution_date),
+    "\n\n",
+    sep = ""
+  )
+
+  cat(
+    "**Projections disponibles jusqu'au :** ",
+    format_date_fr(metadata$forecast_end_date),
+    "\n\n",
+    sep = ""
+  )
+
+  if (Sys.Date() > metadata$forecast_end_date) {
+
+    cat(
+      "> **Attention : projections obsolètes.** ",
+      "La période de projection est terminée. ",
+      "Ces estimations pourraient ne plus refléter ",
+      "les tendances virales actuelles dans les eaux usées.",
+      "\n\n",
+      sep = ""
+    )
+
+  }
+
+} else {
+
+  cat(
+    "> **Attention :** les métadonnées des projections ",
+    "ne sont pas disponibles. La date de la dernière ",
+    "mise à jour du modèle ne peut pas être vérifiée.",
+    "\n\n",
+    sep = ""
+  )
+
+}
+```
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+
+ww_normalized <- ww_clean %>%
+  filter(
+    date <= if (exists("ww_forecast_metadata")) {
+      ww_forecast_metadata$model_end_date
+    } else {
+      max(
+        ww_forecast[[1]]$date[
+          ww_forecast[[1]]$variable == "reported_cases" &
+          ww_forecast[[1]]$type == "forecast"
+        ],
+        na.rm = TRUE
+      ) - 7
+    }
+  ) %>%
+  mutate(N1_N2_avg_clean = N1_N2_avg_clean * 1000000) %>%
+  arrange(date)
+
+short_term_plot(
+  projections = ww_forecast[[1]],
+  levels = c("Historique", "Projection"),
+  obs_data = ww_normalized,
+  obs_column = "N1_N2_avg_clean",
+  forecast_type = "reported_cases",
+  ylab = "Signal viral normalisé (× 10⁶)",
+  title = "Projections du signal viral",
+  tick_labels_date = "%d/%m",
+  annotation_text = "*La zone ombrée représente l'intervalle de crédibilité à 75 %"
+)
+```
+
+---
+
+## Estimations actuelles de croissance
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+
+growth_measures <- as.data.frame(
+  ww_forecast[["Growth summary"]],
+  stringsAsFactors = FALSE
+)
+
+colnames(growth_measures) <- c("measure", "estimate")
+
+growth_measures <- growth_measures %>%
+  filter(measure != "New infections per day")
+
+growth_measures$measure <- recode(
+  as.character(growth_measures$measure),
+
+  "Expected change in reports" =
+    "Évolution attendue du signal viral",
+
+  "Expected change in viral amount" =
+    "Évolution attendue du signal viral",
+
+  "Expected change in viral signal" =
+    "Évolution attendue du signal viral",
+
+  "Effective reproduction no." =
+    "Nombre de reproduction effectif (R)",
+
+  "Effective reproduction number" =
+    "Nombre de reproduction effectif (R)",
+
+  "Rate of growth" =
+    "Taux de croissance",
+
+  "Growth rate" =
+    "Taux de croissance",
+
+  "Doubling/halving time (days)" =
+    "Temps de doublement ou de réduction de moitié (jours)",
+
+  "Doubling/halving time" =
+    "Temps de doublement ou de réduction de moitié (jours)",
+
+  .default = as.character(growth_measures$measure)
+)
+
+growth_measures$estimate <- recode(
+  as.character(growth_measures$estimate),
+
+  "Increasing" = "En augmentation",
+  "Likely increasing" = "Probablement en augmentation",
+  "Stable" = "Stable",
+  "Likely decreasing" = "Probablement en diminution",
+  "Decreasing" = "En diminution",
+  "Unsure" = "Incertain",
+
+  .default = as.character(growth_measures$estimate)
+)
+
+knitr::kable(
+  growth_measures,
+  col.names = c("Indicateur", "Estimation"),
+  row.names = FALSE
+)
+
+```
+
+*Les estimations de croissance sont issues d'un modèle statistique et sont soumises à des incertitudes. Lorsque l'intervalle de crédibilité du taux de croissance comprend zéro, la direction du changement demeure incertaine. L'intervalle associé au temps de doublement ou de réduction de moitié doit alors être interprété avec prudence.*
+
+---
+
+## Projections historiques des eaux usées
+
+Les graphiques suivants présentent une comparaison entre les projections historiques du signal viral et les observations réalisées par la suite dans les eaux usées.
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+
+signal_col <- "rgb(226, 127, 88)"
+proj_col <- "rgb(0, 128, 128)"
+proj_shade <- "rgba(0, 128, 128, 0.2)"
+
+ww_proj_call <- list(
+  type = "avg_data",
+  y_column = "median",
+  name = "Signal viral projeté",
+  short_name = "Projections",
+  color = proj_col,
+  width = 4
+)
+
+ww_obs_call <- list(
+  type = "observed_data",
+  y_column = "N1_N2_avg_clean",
+  name = "Signal viral observé",
+  short_name = "Signal quotidien",
+  color = signal_col,
+  opacity = 0.5
+)
+
+```
+
+```{r historic-plots, echo=FALSE, warning=FALSE, message=FALSE}
+
+historic_plots <- lapply(seq_len(10), function(i) {
+
+  reworked_figure(
+    xaxis = "date",
+    yaxis = list(ww_proj_call, ww_obs_call),
+    error_bands = TRUE,
+    error_data = c("upper_90", "lower_90"),
+    error_col = proj_shade,
+
+    titles = c(
+      y = "Signal viral normalisé (× 10⁶)",
+      x = "Date",
+      title = paste(
+        "Projections et signal viral observé : du",
+        format_date_fr(first(ww_data[[i]][["date"]])),
+        "au",
+        format_date_fr(last(ww_data[[i]][["date"]]))
+      )
+    ),
+
+    data = ww_data[[i]],
+    ticks = FALSE
+  )
+
+})
+
+htmltools::tagList(
+  lapply(historic_plots, function(p) {
+    htmltools::tagList(p, htmltools::tags$hr())
+  })
+)
+
+```
