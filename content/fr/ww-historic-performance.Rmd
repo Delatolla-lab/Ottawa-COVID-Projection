@@ -33,7 +33,10 @@ ww_clean <- wastewater_prep(ww_current_data) %>%
   mutate(date = as.Date(date)) %>%
   arrange(date)
 
-load("../../Model Validation/ww_projections_development/Data/historic_ww_proj.RData")
+# Historical projections temporarily disabled.
+# Uncomment the following line to restore historical data.
+# load("../../Model Validation/ww_projections_development/Data/historic_ww_proj.RData")
+
 load("../../Data/short_term_ww_proj.RData")
 
 format_date_fr <- function(x) {
@@ -215,13 +218,25 @@ knitr::kable(
 
 *Les estimations de croissance sont issues d'un modèle statistique et sont soumises à des incertitudes. Lorsque l'intervalle de crédibilité du taux de croissance comprend zéro, la direction du changement demeure incertaine. L'intervalle associé au temps de doublement ou de réduction de moitié doit alors être interprété avec prudence.*
 
+<!--
+Historical projections temporarily disabled.
+
+To restore this section:
+1. Uncomment the historical data loading line.
+2. Remove the HTML comments surrounding this section title.
+3. Remove eval=FALSE and include=FALSE from both historical R chunks.
+
 ---
 
 ## Projections historiques des eaux usées
 
-Les graphiques suivants présentent une comparaison entre les projections historiques du signal viral et les observations réalisées par la suite dans les eaux usées.
+Les graphiques suivants présentent une comparaison entre
+les projections historiques du signal viral et les observations
+réalisées par la suite dans les eaux usées.
+-->
 
-```{r, echo=FALSE, warning=FALSE, message=FALSE}
+
+```{r historic-setup, echo=FALSE, warning=FALSE, message=FALSE, eval=FALSE, include=FALSE}
 
 signal_col <- "rgb(226, 127, 88)"
 proj_col <- "rgb(0, 128, 128)"
@@ -247,7 +262,8 @@ ww_obs_call <- list(
 
 ```
 
-```{r historic-plots, echo=FALSE, warning=FALSE, message=FALSE}
+
+```{r historic-plot, echo=FALSE, warning=FALSE, message=FALSE, eval=FALSE, include=FALSE}
 
 historic_plots <- lapply(seq_len(10), function(i) {
 
