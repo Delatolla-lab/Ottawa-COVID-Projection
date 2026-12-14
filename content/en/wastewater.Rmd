@@ -1,5 +1,5 @@
 ---
-title: "Ottawa respiratory virus wastewater surveillance"
+title: "Ottawa Respiratory Virus Wastewater Surveillance"
 output: html_document
 params:
   lang: "en"
@@ -225,9 +225,11 @@ Wastewater samples are collected over a 24-hour period, seven days a week. The s
 
 Laboratory results are generally available on Tuesdays. The website automatically checks for new surveillance data on Monday, Tuesday and Wednesday evenings (Ottawa local time). Updates may be delayed if measurements do not meet quality assurance and quality control criteria.
 
-For mobile users, dragging the plot while in landscape mode will allow you to view current data. Using the display options at the top allows you to modify the view by zooming in and out of the plot.
+The plots below present individual wastewater measurements and their 7-day rolling arithmetic means. Rolling means are calculated using available valid measurements within the preceding seven calendar days, including the reference sampling date. At least two valid measurements are required. Reported zero values are retained, while missing measurements are excluded without interpolation.
 
-Data last reported `r if (any(!is.na(as.Date(waste_clean$reportDate)))) as.character(max(as.Date(waste_clean$reportDate), na.rm = TRUE)) else "unavailable"`. Click [here](/model/#wastewater) for more details on wastewater data reporting.
+See the [Methods](/model/#wastewater) page for further information on data processing and interpretation.
+
+For mobile users, dragging the plot while in landscape mode will allow you to view current data. Using the display options at the top allows you to modify the view by zooming in and out of the plot.
 
 <div class="cta-hero-card">
 <div class="cta-hero-card-header">
@@ -265,7 +267,7 @@ n1_n2_7_day_call_p2 <- list(type = "avg_data", y_column = "N1_N2_7_day_p2", name
 p <- reworked_figure(xaxis = "date", yaxis = list(daily_viral_signal_call, daily_viral_signal_call_omit, n1_n2_7_day_call_p1, n1_n2_7_day_call_p2), titles = c(y = "Normalized viral copies*", y2 = "", x = "Date", title = "<b>COVID-19 wastewater viral signal, Ottawa</b>"), data = new_ott_covid_waste, date_constraint = TRUE, ticks = FALSE, constraint_val = 40, ticklabels = "%b %d, %y")
 
 recent_covid <- new_ott_covid_waste %>% 
-  filter(date >= max(date, na.rm = TRUE) - 40)
+  filter(date >= (max(date, na.rm = TRUE) %m-% months(6)))
 max_val <- max(c(recent_covid$N1_N2_avg_clean, recent_covid$N1_N2_avg_omit, recent_covid$N1_N2_7_day), na.rm = TRUE)
 y_upper <- ifelse(is.finite(max_val) && max_val > 0, max_val * 1.15, 0.0001)
 
@@ -306,7 +308,7 @@ ww_normalized <- ww_clean %>%
 #  obs_column = "N1_N2_avg_clean",
 #  forecast_type = "reported_cases",
 #  ylab = "Normalized viral copies* (µ)",
-#  title = "<b>Projections for COVID-19 wastewater viral signal, Ottawa</b>",
+#  title = "<b>SARS-CoV-2 wastewater viral signal, Ottawa</b>",
 #  tick_period = "1 month",
 #  tick_labels_date = "%b %y",
 #  annotation_text = "*Shaded area represents the 75% credible region",
@@ -407,7 +409,7 @@ sheet <- variant_sheet %>%
 
 ---
 
-### Influenza viruses
+### Influenza A virus (IAV)
 
 The influenza A virus (IAV) surveillance results presented below are based on wastewater samples collected on Wednesdays, Fridays and Sundays.
 
@@ -423,7 +425,29 @@ inf_data <- na.trim(inf_data,sides="right")
 
 p <- reworked_figure(xaxis = "date", yaxis = list(daily_infa_signal, infa_7_day), titles = c(y = "Normalized Influenza A viral copies*", y2 = "", x = "Date", title = "<b>Influenza A wastewater viral signal, Ottawa</b>"), data = inf_data, date_constraint = TRUE, ticks = FALSE, constraint_val = 40, ticklabels = "%b %d, %y")
 
-p <- layout(p, yaxis = list(range = c(0, 0.0001350000), exponentformat="none", tickformat=".5f"))
+recent_infa <- inf_data %>%
+  filter(date >= (max(date, na.rm = TRUE) %m-% months(6)))
+
+max_val <- max(
+  c(recent_infa$InfA, recent_infa$InfA_7_day),
+  na.rm = TRUE
+)
+
+y_upper <- ifelse(
+  is.finite(max_val) && max_val > 0,
+  max_val * 1.15,
+  0.0001
+)
+
+p <- layout(
+  p,
+  yaxis = list(
+    range = c(0, y_upper),
+    exponentformat = "none",
+    tickformat = ".7f"
+  )
+)
+
 p
 ```
 
@@ -437,7 +461,29 @@ Visit [Respiratory Virus Detections in Canada](https://www.canada.ca/en/public-h
 
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
 p <- reworked_figure(xaxis = "date", yaxis = list(daily_rsv_signal, rsv_7_day), titles = c(y = "Normalized RSV viral copies*", y2 = "", x = "Date", title = "<b>RSV wastewater viral signal, Ottawa</b>"), data = inf_data, date_constraint = TRUE, ticks = FALSE, constraint_val = 40, ticklabels = "%b %d, %y")
-p <- layout(p, yaxis = list(range = c(0, 0.0008500), exponentformat="none", tickformat=".5f"))
+recent_rsv <- inf_data %>%
+  filter(date >= (max(date, na.rm = TRUE) %m-% months(6)))
+
+max_val <- max(
+  c(recent_rsv$RSV, recent_rsv$RSV_7_day),
+  na.rm = TRUE
+)
+
+y_upper <- ifelse(
+  is.finite(max_val) && max_val > 0,
+  max_val * 1.15,
+  0.0001
+)
+
+p <- layout(
+  p,
+  yaxis = list(
+    range = c(0, y_upper),
+    exponentformat = "none",
+    tickformat = ".7f"
+  )
+)
+
 p
 ```
 
@@ -469,12 +515,8 @@ You can learn more about wastewater epidemiology and its role in COVID-19 survei
 
 ## Definitions
 
-\* A 7-day average is generated by averaging the levels from a given day with the six previous days. The average is termed "rolling" as it changes each day.
+**7-day rolling mean:** The arithmetic mean of available valid wastewater measurements collected within a seven-calendar-day window, including the reference sampling date and the six preceding days. At least two valid measurements are required. Missing measurements are excluded, while reported zero values are retained.
 
-\* For new cases, the reported date is the day the test result is reported by the laboratory. Episode date is the approximate date of COVID-19 infection estimated from information available: the date of symptom onset, test date, or the reported date.
+**Normalized viral copies (*):** One of the challenges in wastewater epidemiology is accounting for variations in the dilution of human fecal material in wastewater, particularly due to rainfall and snowmelt. To account for this variability, viral measurements are normalized using a fecal biomarker, pepper mild mottle virus (PMMoV). The normalized viral signal represents the number of target viral copies per copy of PMMoV. See the [Methods](/model/) page for more information.
 
-\* Percent positivity refers to the percentage of individuals tested for either COVID-19 infection or influenza A infection in a given day that test positive.
-
-\* One of the challenges in wastewater epidemiology is accounting for variations in the dilution of human fecal material in wastewater, particularly due to rainfall and snowmelt. To account for this variability, viral concentrations are normalized using a fecal biomarker, pepper mild mottle virus (PMMoV). See the [Methods](/model/) page for more information.
-
-\* The percentage change in the 7-day average is calculated by comparing the average of the most recent seven days (days 1 to 7) with that of the preceding seven days (days 8 to 14).
+**Percentage change in the 7-day rolling mean:** The percentage change between the mean of the most recent seven-calendar-day window and that of the immediately preceding seven-calendar-day window. At least two valid measurements are required in each window. Percentage change is not calculated when the mean of the preceding window is zero.
