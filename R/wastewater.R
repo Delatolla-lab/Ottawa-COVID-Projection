@@ -1,3 +1,28 @@
+# Convert wastewater measurements to numeric values.
+# Preserve zeros and explicitly identify untested samples.
+parse_ww_numeric <- function(x) {
+
+  x <- trimws(as.character(x))
+
+  x[x %in% c("Not tested", "")] <- NA_character_
+
+  numeric_x <- suppressWarnings(as.numeric(x))
+
+  invalid <- !is.na(x) & !is.finite(numeric_x)
+
+  if (any(invalid)) {
+    stop(
+      "Unexpected wastewater measurement values: ",
+      paste(unique(x[invalid]), collapse = ", ")
+    )
+  }
+
+  if (any(numeric_x < 0, na.rm = TRUE)) {
+    stop("Negative wastewater measurement detected.")
+  }
+
+  return(numeric_x)
+}
 # Script to clean wastewater data
 wastewater_prep <- function(data){
   data_clean <- data %>%
@@ -8,14 +33,17 @@ wastewater_prep <- function(data){
            InfB = "InfB_copies_per_pep_copies_avg",
            RSV = "RSV_copies_per_pep_copies_avg") %>%
     select(date, N1, N2, InfA, InfB, RSV, qualityFlag, reportDate) %>%
-    mutate(date = as.Date(date),
-           reportDate = as.Date(reportDate),
-           N1 = as.numeric(N1),
-           N2 = as.numeric(N2),
-           InfA = as.numeric(InfA),
-           InfB = as.numeric(InfB),
-           RSV = as.numeric(RSV)) %>%
+    mutate(
+      date = as.Date(date),
+      reportDate = as.Date(reportDate),
+      N1 = parse_ww_numeric(N1),
+      N2 = parse_ww_numeric(N2),
+      InfA = parse_ww_numeric(InfA),
+      InfB = parse_ww_numeric(InfB),
+      RSV = parse_ww_numeric(RSV)
+    ) %>%
     filter(!is.na(date)) %>%
+    arrange(date) %>%
     # Create mean value of N1 and N2
     mutate(N1_N2_avg = (N1 + N2)/2) %>%
     # create daily rate of change of viral signal
