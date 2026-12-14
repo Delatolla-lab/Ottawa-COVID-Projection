@@ -2,6 +2,27 @@
 title: Changelog
 ---
 
+
+# V3.7.0
+2026-12-14
+
+- Restored automated updates of surveillance data and wastewater projections.
+- Updated Ottawa Public Health data retrieval to reflect changes in the source data services.
+- Updated the wastewater projection model for compatibility with EpiNow2 version 1.8.0.
+- Improved model convergence diagnostics and credible interval reporting.
+- Reorganized wastewater monitoring results into two dedicated pages:
+  - [Wastewater visualization](/wastewater/).
+  - [Wastewater projections](/ww-historic-performance/).
+- Moved wastewater growth estimates to the dedicated projection page.
+- Added a [wastewater projection methodology](/ww-projection-methodology/) page describing the statistical model, assumptions and limitations.
+- Added reference dates for wastewater projections, including the latest observation, model execution date and forecast period.
+- Added an automatic warning when wastewater projections are outdated.
+- Updated the [wastewater surveillance methodology](/model/#wastewater) to reflect current sample collection, laboratory analysis and reporting practices.
+- Improved date labels on wastewater graphs by including the year.
+- Improved French translations and bilingual website navigation.
+- Improved the reliability of automated data retrieval and website updates.
+- Removed historical wastewater projection performance figures from the public-facing website while retaining the underlying code.
+
 # V3.6.0
 2022-02-24
 
