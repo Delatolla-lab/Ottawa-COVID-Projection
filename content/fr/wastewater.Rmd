@@ -424,7 +424,7 @@ sheet <- variant_sheet %>%
 
 ### Virus de la grippe
 
-Les échantillons d'eaux usées collectés les mercredis, vendredis et dimanches sont analysés pour les virus de la grippe A (IAV) et B (IBV).
+Les résultats de surveillance du virus de la grippe A (IAV) présentés ci-dessous reposent sur les échantillons d'eaux usées collectés les mercredis, vendredis et dimanches.
 
 Le graphique ci-dessous présente le signal viral de la grippe A mesuré dans les eaux usées ainsi que sa moyenne mobile sur 7 jours, permettant de suivre l'évolution de la circulation virale au sein de la communauté.
 
