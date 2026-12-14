@@ -22,6 +22,7 @@ title: Changelog
 - Improved French translations and bilingual website navigation.
 - Improved the reliability of automated data retrieval and website updates.
 - Removed historical wastewater projection performance figures from the public-facing website while retaining the underlying code.
+- Optimized the automated update schedule to run on Monday, Tuesday and Wednesday evenings, in accordance with laboratory data availability.
 
 # V3.6.0
 2022-02-24
