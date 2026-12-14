@@ -10,12 +10,26 @@ params:
 
 Cette page présente une brève description des méthodes, des données et des paramètres des modèles utilisés sur le site 613covid.ca. Des informations plus détaillées sont disponibles dans les références associées.
 
+
+---
+date: "2016-05-05T21:48:51-07:00"
+title: Méthodes
+link-citations: true
+bibliography: refs.bib
+params:
+    lang: "fr"
+---
+
+Cette page présente une brève description des méthodes, des données et des paramètres des modèles utilisés sur le site 613covid.ca. Des informations plus détaillées sont disponibles dans les références associées.
+
 ## Surveillance de la COVID-19 dans les eaux usées {#wastewater}
 
 Les données de surveillance des eaux usées d'Ottawa sont disponibles [ici](https://github.com/Big-Life-Lab/PHESD). Les résultats de surveillance des eaux usées d'autres villes canadiennes sont également disponibles [ici](https://nccid.ca/wastewater-surveillance-for-covid-19/).
 
-Consultez le [site Web de Santé publique Ottawa](https://www.ottawapublichealth.ca/en/reports-research-and-statistics/Wastewater_COVID-19_Surveillance.aspx) pour obtenir un aperçu du programme de surveillance des eaux usées et de son rôle dans la surveillance de la COVID-19. Les méthodes analytiques de laboratoire sont décrites en détail [ici](https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3). Le programme de surveillance est en cours de développement. Les résultats et leur interprétation sont rendus publics afin de favoriser les échanges et la discussion.
+Consultez le [site Web de Santé publique Ottawa](https://www.ottawapublichealth.ca/en/reports-research-and-statistics/Wastewater_COVID-19_Surveillance.aspx) pour obtenir un aperçu du programme de surveillance des eaux usées et de son rôle dans la surveillance de la COVID-19. Les méthodes analytiques de laboratoire sont décrites en détail [ici](https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3). Le programme de surveillance des eaux usées assure un suivi continu de la circulation virale au sein de la communauté. Les résultats et leur interprétation sont rendus publics afin de soutenir la surveillance en santé publique et de favoriser l'accès à l'information.
 
-Les échantillons d'eaux usées proviennent du Centre environnemental Robert-O.-Pickard (ROPEC), qui collecte et traite les eaux usées d'environ 91,6 % de la population d'Ottawa. Les échantillons destinés à la surveillance de la COVID-19 sont prélevés toutes les heures pendant une période de 24 heures, cinq jours par semaine, dans les boues issues directement des décanteurs primaires. La méthode analytique a été validée dans le cadre d'une étude interlaboratoires à l'échelle nationale. Deux régions du génome du SARS-CoV-2 (N1 et N2) sont quantifiées, puis normalisées à partir des concentrations du virus de la marbrure légère du piment (Pepper Mild Mottle Virus, PMMoV). La mesure rapportée correspond à la moyenne du nombre de copies des cibles N1 et N2, rapportée au nombre de copies du PMMoV. Une [étude évaluée par les pairs](https://www.sciencedirect.com/science/article/pii/S0043135420310952?dgcid=author) décrit ces méthodes plus en détail. La version prépublication est disponible [ici](https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3).
+Les échantillons d'eaux usées proviennent du Centre environnemental Robert-O.-Pickard (ROPEC), qui collecte et traite les eaux usées d'environ [91,6 % de la population d'Ottawa](https://pmc.ncbi.nlm.nih.gov/articles/PMC10245285/). Des échantillons composites de boues primaires sont collectés sur une période de 24 heures, trois jours par semaine (dimanche, mercredi et vendredi), directement dans les décanteurs primaires.
 
-**Remarque concernant la publication des données :** les données sont généralement mises en ligne moins de 24 heures après la récupération de l'échantillon à la station de traitement des eaux usées. Les échantillons étant collectés sur une période de 24 heures, les données publiées sur le site portent une date correspondant à environ 48 heures avant leur mise en ligne. Les résultats des échantillons collectés les vendredis, samedis et dimanches sont publiés le mardi de la semaine suivante. Lorsque les données générées ne satisfont pas aux critères de contrôle qualité, leur publication peut être davantage retardée. Cette situation n'est pas rare et reflète à la fois les caractéristiques de la technologie utilisée et la rigueur des critères appliqués pour garantir la fiabilité des mesures.
+La méthode analytique a été validée dans le cadre d'une étude interlaboratoires à l'échelle nationale. Deux régions du génome du SARS-CoV-2 (N1 et N2) sont quantifiées, puis normalisées à partir des concentrations du virus de la marbrure légère du piment (Pepper Mild Mottle Virus, PMMoV). La mesure rapportée correspond à la moyenne du nombre de copies des cibles N1 et N2, rapportée au nombre de copies du PMMoV. Une [étude évaluée par les pairs](https://www.sciencedirect.com/science/article/pii/S0043135420310952?dgcid=author) décrit ces méthodes plus en détail. La version prépublication est disponible [ici](https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3).
+
+**Remarque concernant la publication des données :** les échantillons d'eaux usées sont analysés sur une base hebdomadaire et les résultats sont généralement disponibles le mardi. Par conséquent, le délai entre le prélèvement des échantillons et la disponibilité des résultats peut varier selon le jour de prélèvement. Des délais supplémentaires peuvent survenir lorsque les résultats analytiques ne satisfont pas aux critères de contrôle qualité, reflétant la rigueur des normes appliquées pour garantir la fiabilité des mesures.
