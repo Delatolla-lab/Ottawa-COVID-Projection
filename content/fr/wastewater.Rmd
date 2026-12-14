@@ -190,8 +190,33 @@ wwintro <- insert_translation(localization_data, lang, "WWIntro", format_datetim
 end_transition_out <- insert_translation(localization_data, lang, "end_transition_out", c(format(time, "%d %B, %Y, %X")))
 curr_day <- as.Date(time)
 collect_date <- as.Date(last(ww_covid_waste$date))
-wwcollectdate <- insert_translation(localization_data, lang, "WWCollectDate", format_datetime_fr(last(ww_covid_waste$date), date_only=TRUE))
-wwanalysesdate <- insert_translation(localization_data, lang, "WWAnalysesDate", format_datetime_fr(curr_day, date_only=TRUE))
+collect_date <- max(
+  as.Date(ott_observed_waste$sampleDate),
+  na.rm = TRUE
+)
+
+wwcollectdate <- insert_translation(
+  localization_data,
+  lang,
+  "WWCollectDate",
+  format_datetime_fr(collect_date, date_only = TRUE)
+)
+
+report_dates <- as.Date(waste_clean$reportDate)
+
+wwanalysesdate <- insert_translation(
+  localization_data,
+  lang,
+  "WWAnalysesDate",
+  if (any(!is.na(report_dates))) {
+    format_datetime_fr(
+      max(report_dates, na.rm = TRUE),
+      date_only = TRUE
+    )
+  } else {
+    "Non disponible"
+  }
+)
 ```
 
 `r end_transition_out`
