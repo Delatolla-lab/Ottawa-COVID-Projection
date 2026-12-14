@@ -38,7 +38,8 @@ load("../../Data/short_term_ww_proj.RData")
 For more information on the statistical model, assumptions
 and limitations, please refer to the
 [wastewater projection methodology](/ww-projection-methodology/).
-## Current WW Projections
+
+## Current Wastewater Projections
 
 ```{r projection-metadata, echo=FALSE, warning=FALSE, message=FALSE, results='asis'}
 
