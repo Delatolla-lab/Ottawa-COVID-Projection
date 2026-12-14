@@ -26,14 +26,37 @@ ww_clean <- wastewater_prep(ww_data) %>%
   mutate(date = as.Date(date)) %>%
   arrange(date)
 
+# Validate wastewater input data
+if (nrow(ww_clean) == 0) {
+  stop("No wastewater data available.")
+}
+
+if (anyNA(ww_clean$date)) {
+  stop("Invalid or missing dates in wastewater data.")
+}
+
+if (!any(is.finite(ww_clean$N1_N2_avg_clean))) {
+  stop("No valid wastewater observations available.")
+}
+
+if (anyDuplicated(ww_clean$date) > 0) {
+  stop("Duplicate dates detected in wastewater data.")
+}
+
 # Set epidemiological distributions
-reporting_delay <- NULL
-
-
+# No additional reporting delay is assumed.
 reporting_delay <- NULL
 
 # Generation time: Ganyani et al. (2020)
-# Original parameters from EpiNow2 v1.3.2
+# Original parameters recovered from EpiNow2 v1.3.2.
+#
+# EpiNow2 v1.8.0 converts uncertain mean and standard
+# deviation parameters into natural Gamma parameters
+# using an approximate transformation.
+#
+# The original epidemiological parameter estimates are
+# retained, but numerical equivalence with the previous
+# EpiNow2 implementation is not guaranteed.
 generation_time <- EpiNow2::Gamma(
   mean = EpiNow2::Normal(
     mean = 3.6352716060355306,
@@ -92,27 +115,7 @@ ww_forecast <- short_term_forecast(
   CrI = c(0.2, 0.5, 0.9, 0.75)
 )
 
-# Record projection reference dates
-message("=== PROJECTION REFERENCE DATES ===")
-
-message("Model execution date: ", Sys.Date())
-message("Model start date: ", start_date)
-message("Model end date: ", end_date)
-
-message(
-  "Latest non-missing wastewater observation: ",
-  max(
-    ww_clean$date[!is.na(ww_clean$N1_N2_avg_clean)]
-  )
-)
-
-message(
-  "Latest forecast date: ",
-  max(ww_forecast[[1]]$date, na.rm = TRUE)
-)
-
-
-# Save projection metadata
+# Record projection metadata
 ww_forecast_metadata <- list(
   model_execution_date = Sys.Date(),
   model_start_date = start_date,
@@ -122,12 +125,45 @@ ww_forecast_metadata <- list(
     na.rm = TRUE
   ),
   forecast_end_date = max(
-    ww_forecast[[1]]$date,
+    ww_forecast[["Forecast"]]$date,
     na.rm = TRUE
   ),
   epinow2_version = as.character(
     packageVersion("EpiNow2")
   )
+)
+
+# Report projection reference dates
+message("=== PROJECTION REFERENCE DATES ===")
+
+message(
+  "Model execution date: ",
+  ww_forecast_metadata$model_execution_date
+)
+
+message(
+  "Model start date: ",
+  ww_forecast_metadata$model_start_date
+)
+
+message(
+  "Model end date: ",
+  ww_forecast_metadata$model_end_date
+)
+
+message(
+  "Latest non-missing wastewater observation: ",
+  ww_forecast_metadata$latest_observation_date
+)
+
+message(
+  "Latest forecast date: ",
+  ww_forecast_metadata$forecast_end_date
+)
+
+message(
+  "EpiNow2 version: ",
+  ww_forecast_metadata$epinow2_version
 )
 
 # Save projections and associated metadata
@@ -136,4 +172,3 @@ save(
   ww_forecast_metadata,
   file = "Data/short_term_ww_proj.RData"
 )
-
