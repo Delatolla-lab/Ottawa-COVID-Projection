@@ -219,44 +219,48 @@ print(
 message("\n=== CALENDAR ROLLING MEAN VALIDATION ===")
 
 print(
-  tail(
-    ww_clean %>%
-      select(
-        date,
-        N1_N2_avg_clean,
-        N1_N2_5_day,
-        N1_N2_7_day,
-        N1_N2_10_day,
-        change_N1_N2_5_day,
-        change_N1_N2_7_day,
-        change_N1_N2_10_day,
-        viral_roc_daily,
-        avg_viral_roc_10_day
-      ),
-    15
+  tibble::as_tibble(
+    tail(
+      ww_clean %>%
+        select(
+          date,
+          N1_N2_avg_clean,
+          N1_N2_5_day,
+          N1_N2_7_day,
+          N1_N2_10_day,
+          change_N1_N2_5_day,
+          change_N1_N2_7_day,
+          change_N1_N2_10_day,
+          viral_roc_daily,
+          avg_viral_roc_10_day
+        ),
+      15
+    )
   ),
+  n = 15,
   width = Inf
 )
-
 message("\n=== INFLUENZA AND RSV ROLLING MEANS ===")
 
 print(
-  tail(
-    ww_clean %>%
-      select(
-        date,
-        InfA,
-        InfA_7_day,
-        InfB,
-        InfB_7_day,
-        RSV,
-        RSV_7_day
-      ),
-    15
+  tibble::as_tibble(
+    tail(
+      ww_clean %>%
+        select(
+          date,
+          InfA,
+          InfA_7_day,
+          InfB,
+          InfB_7_day,
+          RSV,
+          RSV_7_day
+        ),
+      15
+    )
   ),
+  n = 15,
   width = Inf
 )
-
 message("\n=== INVALID CALCULATED VALUES ===")
 
 calculated_columns <- c(
@@ -271,6 +275,10 @@ calculated_columns <- c(
   "InfA_7_day",
   "InfB_7_day",
   "RSV_7_day"
+)
+
+stopifnot(
+  all(calculated_columns %in% names(ww_clean))
 )
 
 for (column in calculated_columns) {
@@ -289,7 +297,6 @@ for (column in calculated_columns) {
     !any(is.nan(x))
   )
 }
-
 message("\n=== INDEPENDENT ROLLING MEAN CHECK ===")
 
 latest_date <- max(ww_clean$date)
@@ -320,7 +327,6 @@ stopifnot(
 )
 
 message("Calendar rolling mean validation passed.")
-
 # Test irregular dates, missing values and zeros
 message("\n=== SYNTHETIC WINDOW TESTS ===")
 
