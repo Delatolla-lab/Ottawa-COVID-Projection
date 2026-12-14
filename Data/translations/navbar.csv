@@ -1,3 +1,4 @@
+
 key,en,fr
 home,Home,Accueil
 viz,Visualizations,Visualisations
@@ -10,13 +11,15 @@ hosp_projs,Hospitalization Projections,Projections des hospitalisations
 vent_projs,Ventilator Projections,Projections des besoins en ventilation mécanique
 death_viz,Death visualization,Visualisation des décès
 phys_dist,Physical distancing,Distanciation physique
-wastewater,Wastewater,Eaux usées
+wastewater,Wastewater monitoring results,Résultats de surveillance des eaux usées
 ww_viz,Wastewater visualization,Visualisation des données d'eaux usées
+ww_proj,Wastewater projections,Projections des signaux viraux
 definitions,Definitions,Définitions
 model,Methods,Méthodes
 model_params,Model parameters,Paramètres du modèle
 proj_models,Projection models,Modèles de projection
 ww_surv,Wastewater surveillance,Surveillance des eaux usées
+ww_surv_proj,Wastewater surveillance projection,Méthodologie des projections des eaux usées
 phys_math,How physical distancing affects projections,Influence de la distanciation physique sur les projections
 hosp_data,Hospital data,Données hospitalières
 inp_params,Input parameters,Paramètres d'entrée
@@ -29,5 +32,3 @@ scens_phys_dist,Scenarios of physical distancing,Scénarios de distanciation phy
 phys_dist_effect,Physical distancing effectiveness,Efficacité de la distanciation physique
 contact,Contact,Contact
 changelog,Changelog,Historique des modifications
-ww_proj,Wastewater projections,Projections des signaux viraux dans les eaux usées
-ww_surv_proj,Wastewater surveillance projection,Méthodologie des projections des eaux usées
