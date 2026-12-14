@@ -62,6 +62,10 @@ jobs:
       - name: Prepare data
         id: prepare_data
         run: Rscript R/dataset_creation.R
+        
+      - name: Check wastewater pathogen data
+        if: ${{ github.ref != 'refs/heads/master' }}
+        run: Rscript R/check_wastewater_pathogens.R
 
       # Historical diagnostic retained for future model validation.
       # Uncomment this step if the original Ganyani parameters
