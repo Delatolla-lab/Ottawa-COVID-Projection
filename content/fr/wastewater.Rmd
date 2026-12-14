@@ -503,4 +503,4 @@ Les résultats de surveillance sont mis à la disposition du public afin de sout
 
 \* L'un des enjeux de l'épidémiologie des eaux usées consiste à tenir compte des variations de dilution des matières fécales humaines dans les eaux usées, notamment en raison des précipitations et de la fonte des neiges. Pour tenir compte de cette variabilité, les concentrations virales sont normalisées à l'aide d'un biomarqueur fécal, le PMMoV. Consultez la page [Méthodes](/fr/model/) pour davantage d'informations.
 
-\^ Le pourcentage de variation de la moyenne sur 7 jours est calculé en comparant la moyenne des sept derniers jours (jours 1 à 7) à celle des sept jours précédents (jours 8 à 14).
+\* Le pourcentage de variation de la moyenne sur 7 jours est calculé en comparant la moyenne des sept derniers jours (jours 1 à 7) à celle des sept jours précédents (jours 8 à 14).
