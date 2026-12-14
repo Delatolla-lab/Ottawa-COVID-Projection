@@ -59,7 +59,7 @@ format_date_fr <- function(x) {
 
 Pour plus d'informations sur le modèle statistique, les hypothèses et les limites des projections, consultez la [méthodologie des projections des eaux usées](/fr/ww-projection-methodology/).
 
-## Projections actuelles des eaux usées
+## Projections actuelles des signaux viraux dans les eaux usées
 
 ```{r projection-metadata, echo=FALSE, warning=FALSE, message=FALSE, results='asis'}
 
