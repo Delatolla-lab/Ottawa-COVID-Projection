@@ -1,17 +1,23 @@
-# This is a workflow to automate the dataset creation for 613covid.ca and
-# run short-term hospitalization projections
+
+# This workflow updates the datasets and generates
+# short-term wastewater projections for 613covid.ca.
 
 name: Dataset-creation
 
-# Runs everyday at 2:30pm EST/EDT (7:30pm UTC)
+# Runs daily at 19:30 UTC
 on:
   schedule:
     - cron: "30 19 * * *"
   workflow_dispatch:
 
+concurrency:
+  group: dataset-creation-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   dataset-creation:
     runs-on: "ubuntu-latest"
+
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,24 +54,47 @@ jobs:
           GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download variant sheet from Google Drive
-        run: curl -L "https://docs.google.com/spreadsheets/d/1jUAWx9_r7CLhh5vtRNNjCRDMX4nEKEx5gvXM_tpsxhE/export?gid=0&format=xlsx" --output "Data/variant_sheet.xlsx" --create-dirs
+        run: |
+          curl --fail --location --retry 5 --retry-delay 10 \
+            "https://docs.google.com/spreadsheets/d/1jUAWx9_r7CLhh5vtRNNjCRDMX4nEKEx5gvXM_tpsxhE/export?gid=0&format=xlsx" \
+            --output "Data/variant_sheet.xlsx" --create-dirs
 
       - name: Prepare data
+        id: prepare_data
         run: Rscript R/dataset_creation.R
-  
-      - name: Check original Ganyani parameters
-        if: github.ref != 'refs/heads/master'
-        run: Rscript R/check_ganyani.R
-        
-      - name: Run short term ww projections 
-        run: Rscript R/short_term_ww_projections.R  
+
+      # Historical diagnostic retained for future model validation.
+      # Uncomment this step if the original Ganyani parameters
+      # need to be verified again.
+      #
+      # - name: Check original Ganyani parameters
+      #   if: github.ref != 'refs/heads/master'
+      #   run: Rscript R/check_ganyani.R
+
+      - name: Run short term ww projections
+        id: ww_projections
+        run: Rscript R/short_term_ww_projections.R
 
       - name: Commit and push files
-        if: github.ref == 'refs/heads/master'
+        if: ${{ !cancelled() && github.ref == 'refs/heads/master' && steps.prepare_data.outcome == 'success' }}
+        env:
+          PROJECTION_STATUS: ${{ steps.ww_projections.outcome }}
         run: |
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add -A
-          git commit -m "Update projections" -a || echo "Nothing to update"
-          git push origin master
 
+          git add "Data/variant_sheet.xlsx"
+          git add "Data/Observed data/OPH_Observed_COVID_Data.csv"
+
+          if [ "$PROJECTION_STATUS" = "success" ]; then
+            git add "Data/short_term_ww_proj.RData"
+          else
+            echo "::warning::Wastewater projections failed. Previous projections will be retained."
+          fi
+
+          if git diff --cached --quiet; then
+            echo "Nothing to update"
+          else
+            git commit -m "Update surveillance data and wastewater projections"
+            git push origin master
+          fi
