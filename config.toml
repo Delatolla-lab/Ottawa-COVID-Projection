@@ -22,10 +22,23 @@ publishDir = "docs"
 [permalinks]
     post = "/:year/:month/:day/:slug/"
 
+
 [[menu.main]]
     name = "wastewater"
     url = "/wastewater/"
     weight = 3
+
+[[menu.main]]
+    name = "ww_surv"
+    url = "/wastewater/"
+    parent = "wastewater"
+    weight = 1
+
+[[menu.main]]
+    name = "ww_proj"
+    url = "/ww-historic-performance/"
+    parent = "wastewater"
+    weight = 2
 
 [[menu.main]]
     name = "model"
@@ -37,7 +50,13 @@ publishDir = "docs"
     url = "/model/#wastewater"
     parent = "model"
     weight = 2
-    
+
+[[menu.main]]
+    name = "ww_surv_proj"
+    url = "/ww-projection-methodology/"
+    parent = "model"
+    weight = 3
+
 [[menu.main]]
     name = "contact"
     url = "/contact/"
