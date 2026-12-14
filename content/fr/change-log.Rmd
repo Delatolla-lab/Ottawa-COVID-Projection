@@ -6,25 +6,47 @@ title: Historique des modifications
 # V3.7.0
 2026-12-14
 
-- Rétablissement de l'actualisation automatisée des données de surveillance et des projections des eaux usées.
-- Actualisation de la récupération des données de Santé publique Ottawa afin de tenir compte des modifications apportées aux services de données sources.
-- Mise à jour du modèle de projection pour assurer sa compatibilité avec EpiNow2 version 1.8.0.
-- Amélioration des diagnostics de convergence du modèle statistique et de la présentation des intervalles de crédibilité.
+### Modernisation du site Web et de la navigation
+
+- Réorientation du site Web, initialement consacré à la surveillance de la COVID-19, vers la surveillance des virus respiratoires dans les eaux usées, avec la présentation des résultats pour le SARS-CoV-2, le virus de la grippe A et le virus respiratoire syncytial (VRS).
+- Actualisation des titres du site Web, du contenu de la page d'accueil et de la navigation bilingue afin de refléter cet élargissement du programme de surveillance.
 - Réorganisation des résultats de surveillance des eaux usées en deux pages distinctes :
   - [Visualisation des données d'eaux usées](/fr/wastewater/).
   - [Projections des signaux viraux dans les eaux usées](/fr/ww-historic-performance/).
-- Transfert des estimations de croissance vers la page consacrée aux projections.
+- Transfert des estimations de croissance du signal du SARS-CoV-2 vers la page consacrée aux projections.
+- Retrait des graphiques historiques de performance des projections de l'interface publique, tout en conservant le code associé.
+- Amélioration des traductions françaises et de la cohérence entre les versions anglaise et française du site Web.
+
+### Traitement et visualisation des données d'eaux usées
+
+- Amélioration de la gestion des mesures manquantes et des échantillons non analysés, tout en conservant les valeurs égales à zéro rapportées dans la base de données.
+- Organisation chronologique des mesures et amélioration de la validation des données.
+- Remplacement des moyennes mobiles fondées sur un nombre fixe d'observations par des moyennes mobiles arithmétiques calculées sur des fenêtres calendaires, afin de tenir compte des changements historiques de la fréquence des analyses en laboratoire.
+- Introduction de critères relatifs au nombre minimal de mesures valides nécessaires au calcul des moyennes mobiles.
+- Actualisation du calcul des variations en pourcentage du signal du SARS-CoV-2 dans les eaux usées, à partir de fenêtres calendaires consécutives et sans chevauchement.
+- Mise en place d'échelles dynamiques de l'axe vertical propres à chaque virus, fondées sur les données d'eaux usées des six derniers mois calendaires.
+- Amélioration de l'affichage des dates sur les graphiques par l'ajout de l'année.
+- Harmonisation de la présentation des dates de génération du site Web, du dernier prélèvement et de la dernière publication des données.
+- Actualisation de la [méthodologie de surveillance des eaux usées](/fr/model/#wastewater) afin de refléter les pratiques actuelles de prélèvement, d'analyse en laboratoire, de traitement des données et de publication des résultats.
+- Actualisation des descriptions des graphiques, des définitions et des recommandations relatives à l'interprétation des résultats.
+
+### Projections des signaux viraux et méthodologie statistique
+
+- Mise à jour du modèle de projection du signal du SARS-CoV-2 dans les eaux usées afin d'assurer sa compatibilité avec EpiNow2 version 1.8.0.
+- Amélioration des diagnostics de convergence du modèle statistique et de la présentation des intervalles de crédibilité.
+- Amélioration de la prise en compte des intervalles irréguliers entre les prélèvements et des observations quotidiennes manquantes dans le modèle de projection.
 - Ajout d'une page présentant la [méthodologie des projections des eaux usées](/fr/ww-projection-methodology/), décrivant le modèle statistique, ses hypothèses et ses limites.
 - Ajout des dates de référence des projections, notamment la date de la dernière observation, la date d'exécution du modèle et la période de projection.
 - Mise en place d'un avertissement automatique lorsque les projections sont obsolètes.
-- Actualisation de la [méthodologie de surveillance des eaux usées](/fr/model/#wastewater) afin de refléter les pratiques actuelles de prélèvement, d'analyse en laboratoire et de publication des résultats.
-- Amélioration de l'affichage des dates sur les graphiques par l'ajout de l'année.
-- Amélioration des traductions françaises et de la navigation bilingue.
-- Correction de l'encodage des caractères dans les menus de navigation.
-- Amélioration de la fiabilité de la récupération automatisée des données et de l'actualisation du site Web.
-- Amélioration de la gestion des erreurs temporaires des sources de données.
-- Retrait des graphiques historiques de performance des projections de l'interface publique, tout en conservant le code associé.
-- Optimisation du calendrier d'actualisation automatique du site Web, avec des mises à jour programmées les lundis, mardis et mercredis soir, en fonction de la disponibilité des résultats de laboratoire.
+- Clarification de l'interprétation des estimations de croissance du signal viral et des incertitudes associées.
+
+### Actualisation automatisée et améliorations techniques
+
+- Rétablissement de l'actualisation automatisée des données de surveillance et des projections des eaux usées.
+- Actualisation de la récupération des données de Santé publique Ottawa afin de tenir compte des modifications apportées aux services de données sources.
+- Amélioration de la fiabilité de la récupération automatisée des données et de la génération du site Web.
+- Amélioration de la gestion des erreurs des processus automatisés afin de réduire le risque de perte des projections précédemment générées en cas d'échec de l'exécution du modèle.
+- Optimisation du calendrier d'actualisation automatique, avec des mises à jour programmées les lundis, mardis et mercredis soir, en fonction de la disponibilité des résultats de laboratoire.
 
 # V3.6.0
 2022-02-24
@@ -296,7 +318,7 @@ Principaux paramètres :
 - Occupation hospitalière (soins aigus et soins intensifs) : 21 patients.
 - Temps de doublement de l'occupation des lits hospitaliers : 4 jours.
 - Projections fondées sur la version 1.1.0 du [modèle CHIME](https://penn-chime.phl.io/).
-
+<!--
 # Feuille de route initiale (archive historique)
 
 L'objectif principal initial de ce site était de visualiser les projections relatives à Ottawa à partir de modèles développés par d'autres équipes.
@@ -307,3 +329,17 @@ Les priorités de développement initialement identifiées étaient les suivante
   - Aux patients nécessitant une ventilation mécanique.
   - Aux décès.
 - Ajouter un graphique présentant les tendances observées de l'occupation hospitalière, accompagné d'une estimation du temps de doublement.
+-->
+
+# Feuille de route
+
+Le site Web vise à fournir des informations accessibles, fiables et actualisées sur la circulation des virus respiratoires à Ottawa grâce à la surveillance des eaux usées.
+
+Les développements futurs comprennent :
+
+- Le développement et la validation de projections à court terme des signaux viraux de la grippe A et du VRS dans les eaux usées.
+- L'évaluation des paramètres de modélisation propres à chaque virus et des performances des projections.
+- La poursuite de l'amélioration de la visualisation et de l'interprétation des données de surveillance des eaux usées.
+- L'amélioration continue du traitement automatisé des données, du contrôle qualité et de la fiabilité du site Web.
+- La poursuite du développement d'informations bilingues et accessibles en matière de santé publique.
+
