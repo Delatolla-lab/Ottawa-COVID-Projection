@@ -1,5 +1,5 @@
 ---
-title: "WW projections"
+title: "Wastewater viral signal projections"
 output: html_document
 ---
 
