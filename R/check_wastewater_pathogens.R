@@ -214,3 +214,135 @@ print(
   tail(weekly_sampling, 12),
   n = 12
 )
+
+# Validate calendar-day rolling calculations
+message("\n=== CALENDAR ROLLING MEAN VALIDATION ===")
+
+print(
+  tail(
+    ww_clean %>%
+      select(
+        date,
+        N1_N2_avg_clean,
+        N1_N2_5_day,
+        N1_N2_7_day,
+        N1_N2_10_day,
+        change_N1_N2_5_day,
+        change_N1_N2_7_day,
+        change_N1_N2_10_day,
+        viral_roc_daily,
+        avg_viral_roc_10_day
+      ),
+    15
+  ),
+  width = Inf
+)
+
+message("\n=== INFLUENZA AND RSV ROLLING MEANS ===")
+
+print(
+  tail(
+    ww_clean %>%
+      select(
+        date,
+        InfA,
+        InfA_7_day,
+        InfB,
+        InfB_7_day,
+        RSV,
+        RSV_7_day
+      ),
+    15
+  ),
+  width = Inf
+)
+
+message("\n=== INVALID CALCULATED VALUES ===")
+
+calculated_columns <- c(
+  "N1_N2_5_day",
+  "N1_N2_7_day",
+  "N1_N2_10_day",
+  "change_N1_N2_5_day",
+  "change_N1_N2_7_day",
+  "change_N1_N2_10_day",
+  "viral_roc_daily",
+  "avg_viral_roc_10_day",
+  "InfA_7_day",
+  "InfB_7_day",
+  "RSV_7_day"
+)
+
+for (column in calculated_columns) {
+
+  x <- ww_clean[[column]]
+
+  message(
+    column,
+    " | Infinite: ", sum(is.infinite(x)),
+    " | NaN: ", sum(is.nan(x)),
+    " | NA: ", sum(is.na(x))
+  )
+
+  stopifnot(
+    !any(is.infinite(x)),
+    !any(is.nan(x))
+  )
+}
+
+message("\n=== INDEPENDENT ROLLING MEAN CHECK ===")
+
+latest_date <- max(ww_clean$date)
+
+last_7_days <- ww_clean %>%
+  filter(
+    date >= latest_date - 6,
+    date <= latest_date
+  )
+
+manual_mean <- mean(
+  last_7_days$N1_N2_avg_clean,
+  na.rm = TRUE
+)
+
+calculated_mean <- tail(
+  ww_clean$N1_N2_7_day,
+  1
+)
+
+message("Latest date: ", latest_date)
+message("Manual 7-day mean: ", manual_mean)
+message("Calculated 7-day mean: ", calculated_mean)
+
+stopifnot(
+  sum(is.finite(last_7_days$N1_N2_avg_clean)) >= 2,
+  isTRUE(all.equal(manual_mean, calculated_mean))
+)
+
+message("Calendar rolling mean validation passed.")
+
+# Test irregular dates, missing values and zeros
+message("\n=== SYNTHETIC WINDOW TESTS ===")
+
+test_dates <- as.Date("2026-01-01") +
+  c(0, 2, 4, 7, 9, 11)
+
+test_values <- c(0, 2, NA, 4, 6, 8)
+
+stopifnot(
+  isTRUE(all.equal(
+    calendar_rolling_mean(
+      test_dates, test_values, 7, 2
+    ),
+    c(NA_real_, 1, 1, 3, 5, 6)
+  )),
+
+  isTRUE(all.equal(
+    tail(calendar_period_change(
+      test_dates, test_values, 7, 2
+    ), 1),
+    500
+  ))
+)
+
+message("Synthetic window tests passed.")
