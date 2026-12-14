@@ -67,17 +67,19 @@ if (exists("ww_forecast_metadata")) {
     sep = ""
   )
 
-  if (Sys.Date() > metadata$forecast_end_date) {
-
-    cat(
-      "> **Warning: Outdated projections.** ",
-      "The forecast period has ended. ",
-      "These estimates may no longer reflect current wastewater viral trends.",
-      "\n\n",
-      sep = ""
-    )
-
-  }
+  cat(
+    '<div id="forecast-expiry-warning" ',
+    'data-expiry="',
+    format(metadata$forecast_end_date, "%Y-%m-%d"),
+    '" style="display:none; border-left:4px solid #d97706; ',
+    'background-color:#fff7ed; color:#7c2d12; ',
+    'padding:12px; margin:15px 0;">',
+    '<strong>Warning: Outdated projections.</strong> ',
+    'The forecast period has ended. ',
+    'These estimates may no longer reflect current wastewater viral trends.',
+    '</div>\n\n',
+    sep = ""
+  )
 
 } else {
 
@@ -90,7 +92,7 @@ if (exists("ww_forecast_metadata")) {
 
 }
 ```
-
+<script src="/js/forecast-expiry.js" defer></script>
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
 ww_normalized <- ww_clean %>%
   filter(
