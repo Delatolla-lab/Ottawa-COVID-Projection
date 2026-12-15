@@ -11,6 +11,9 @@ on:
       - master
   workflow_dispatch:
 
+permissions:
+  contents: write
+  
 concurrency:
   group: website-update-${{ github.ref }}
   cancel-in-progress: false
