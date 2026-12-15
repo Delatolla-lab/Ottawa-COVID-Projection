@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
   
 concurrency:
   group: dataset-creation-${{ github.ref }}
@@ -115,3 +116,8 @@ jobs:
             git commit -m "Update surveillance data and wastewater projections"
             git push origin master
           fi
+      - name: Trigger website update
+        if: ${{ !cancelled() && github.ref == 'refs/heads/master' && steps.prepare_data.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run page_update.yml --ref master
