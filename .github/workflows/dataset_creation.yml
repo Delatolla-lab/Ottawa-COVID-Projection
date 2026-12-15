@@ -94,6 +94,7 @@ jobs:
         run: Rscript R/short_term_ww_projections.R
 
       - name: Commit and push files
+        id: publish_data
         if: ${{ !cancelled() && github.ref == 'refs/heads/master' && steps.prepare_data.outcome == 'success' }}
         env:
           PROJECTION_STATUS: ${{ steps.ww_projections.outcome }}
@@ -117,7 +118,7 @@ jobs:
             git push origin master
           fi
       - name: Trigger website update
-        if: ${{ !cancelled() && github.ref == 'refs/heads/master' && steps.prepare_data.outcome == 'success' }}
+        if: ${{ !cancelled() && github.ref == 'refs/heads/master' && steps.publish_data.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run page_update.yml --ref master
