@@ -33,7 +33,48 @@ fetch_arcgis <- function(base_url, page_size = 1000) {
       "&f=json"
     )
 
-    response <- jsonlite::fromJSON(url)
+
+# Retry temporary ArcGIS connection failures
+response <- NULL
+max_attempts <- 5
+
+for (attempt in seq_len(max_attempts)) {
+
+  response <- tryCatch(
+    jsonlite::fromJSON(url),
+    error = function(e) {
+      message(
+        "ArcGIS request failed (attempt ",
+        attempt, "/", max_attempts, "): ",
+        conditionMessage(e)
+      )
+      NULL
+    }
+  )
+
+  if (!is.null(response)) {
+    break
+  }
+
+  if (attempt < max_attempts) {
+    wait_time <- 10 * 2^(attempt - 1)
+
+    message(
+      "Retrying in ", wait_time, " seconds..."
+    )
+
+    Sys.sleep(wait_time)
+  }
+}
+
+if (is.null(response)) {
+  stop(
+    "ArcGIS request failed after ",
+    max_attempts,
+    " attempts. URL: ", url
+  )
+}
+
 
     if (!is.null(response$error)) {
       stop(

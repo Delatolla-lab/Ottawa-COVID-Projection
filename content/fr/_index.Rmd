@@ -1,5 +1,5 @@
 ---
-title: "Ottawa COVID-19 Surveillance des Eaux Usées"
+title: "Surveillance des virus respiratoires dans les eaux usées à Ottawa"
 aliases: ["/fr/wastewater/"]
 params:
   lang: "fr"

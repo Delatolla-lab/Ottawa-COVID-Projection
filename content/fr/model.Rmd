@@ -1,20 +1,46 @@
 ---
 date: "2016-05-05T21:48:51-07:00"
-title: Methods
+title: Méthodes
 link-citations: true
 bibliography: refs.bib
 params:
     lang: "fr"
 ---
-Described below is a brief description of methods, data and model parameters used at 613covid.ca. More detailed information can be found in the accompanying references. 
 
-## Wastewater COVID-19 surveillance {#wastewater}
+Cette page présente un aperçu des méthodes, des données et des paramètres des modèles utilisés sur le site 613covid.ca. Des informations plus détaillées sont disponibles dans les références associées.
 
-Ottawa's wastewater data is available [here](https://github.com/Big-Life-Lab/PHESD). Wastewater test results for other Canadian cities can be found here [here](https://nccid.ca/wastewater-surveillance-for-covid-19/).
- 
-See [Ottawa Public Health website](https://www.ottawapublichealth.ca/en/reports-research-and-statistics/Wastewater_COVID-19_Surveillance.aspx) for an overview of the wastewater surveillance program and its role in COVID-19 surveillance. Detail laboratory methods are published [here](https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3). The surveillance program is under development. Results and interpretation are publicly-presented for discussion.
+## Surveillance des virus respiratoires dans les eaux usées {#wastewater}
 
-Wastewater samples are from the Robert O. Pickard Environmental Centre (ROPEC) which collects and treats wastewater from ~91.6% of Ottawa’s population. Samples for COVID-19 surveillance are collected hourly for a period of 24 hours, five days a week from sludge (directly from the primary clarifiers). The assay method has been validated in a national cross-laboratory study. Two viral regions of SARS-CoV-2 (N1 and N2) are assayed and standardized using the viral levels of Pepper Mild Mottle Virus (PMMoV). The reported measure is the sample mean of N1 + N2 copies per copy of PMMoV. A [peer-reviewed study](https://www.sciencedirect.com/science/article/pii/S0043135420310952?dgcid=author) describes the methods in more detail. The pre-print is published [here](https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3).
+Les données de surveillance des eaux usées d'Ottawa sont disponibles [ici](https://github.com/Big-Life-Lab/PHESD). Les résultats de surveillance des eaux usées d'autres villes canadiennes sont également disponibles [ici](https://nccid.ca/wastewater-surveillance-for-covid-19/).
 
-A note about data reporting: Data is typically uploaded to the website less than 24 hours after the sample is collected from the wastewater treatment plant. The samples are collected for a period of 24 hours. So samples uploaded to the website are dated 48 hours prior to the upload date. Samples collected on Fridays, Saturdays and Sundays will be reported the following week on Tuesdays. If data generated does not pass quality control (this is not a rare occurrence and reflects both the nature of the technology and the rigorous standards applied to achieve reliable measurements), data reporting may be delayed further.
+Consultez le [site Web de Santé publique Ottawa](https://www.ottawapublichealth.ca/en/reports-research-and-statistics/Wastewater_COVID-19_Surveillance.aspx) pour obtenir un aperçu du programme de surveillance des eaux usées et de son rôle dans la surveillance en santé publique. Les méthodes analytiques de laboratoire sont décrites en détail [ici](https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3). Le programme de surveillance des eaux usées assure un suivi continu de la circulation virale au sein de la communauté. Les résultats et leur interprétation sont rendus publics afin de soutenir la surveillance en santé publique et de favoriser l'accès à l'information.
 
+### Collecte des échantillons et analyses en laboratoire
+
+Les échantillons d'eaux usées proviennent du Centre environnemental Robert-O.-Pickard (ROPEC), qui collecte et traite les eaux usées d'environ [91,6 % de la population d'Ottawa](https://pmc.ncbi.nlm.nih.gov/articles/PMC10245285/). Des échantillons composites de boues primaires sont collectés sur une période de 24 heures, sept jours sur sept, directement dans les décanteurs primaires.
+
+Les échantillons collectés les mercredis, vendredis et dimanches sont actuellement sélectionnés pour les analyses en laboratoire du SARS-CoV-2, du virus de la grippe A (IAV) et du virus respiratoire syncytial (VRS).
+
+La méthode analytique utilisée pour le SARS-CoV-2 a été validée dans le cadre d'une étude interlaboratoires à l'échelle nationale. Deux régions du génome du SARS-CoV-2 (N1 et N2) sont quantifiées, puis normalisées à partir des concentrations du virus de la marbrure légère du piment (Pepper Mild Mottle Virus, PMMoV). La mesure rapportée pour le SARS-CoV-2 correspond à la moyenne du nombre de copies des cibles N1 et N2, rapportée au nombre de copies du PMMoV. Les signaux viraux de la grippe A et du VRS sont également rapportés au PMMoV.
+
+Une [étude évaluée par les pairs](https://www.sciencedirect.com/science/article/pii/S0043135420310952?dgcid=author) décrit plus en détail les méthodes analytiques utilisées pour le SARS-CoV-2. La version prépublication est disponible [ici](https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3).
+
+### Traitement et visualisation des données
+
+Les mesures effectuées dans les eaux usées sont organisées chronologiquement selon leur date de prélèvement. Les mesures manquantes et les échantillons non analysés sont considérés comme des données manquantes plutôt que comme des valeurs nulles. Les valeurs égales à zéro rapportées dans la base de données sont conservées dans les calculs. Les mesures du SARS-CoV-2 signalées dans la base de données source pour des raisons de contrôle qualité sont exclues du calcul des tendances.
+
+Afin de faciliter l'interprétation des tendances temporelles, des moyennes mobiles arithmétiques non centrées sont calculées à partir de fenêtres exprimées en jours calendaires plutôt qu'à partir d'un nombre fixe d'observations consécutives. Chaque fenêtre comprend la date de prélèvement de référence ainsi que les jours calendaires précédents compris dans la période considérée.
+
+Les moyennes mobiles sont calculées à partir de l'ensemble des mesures valides disponibles dans chaque fenêtre. Un minimum de deux mesures valides est requis pour les moyennes mobiles sur 5 et 7 jours, tandis qu'un minimum de trois mesures valides est requis pour les moyennes mobiles sur 10 jours. Lorsque ces critères ne sont pas satisfaits, la moyenne mobile est considérée comme une donnée manquante.
+
+Cette approche tient compte des changements historiques de la fréquence des analyses en laboratoire et garantit que les moyennes mobiles représentent des périodes de durée constante sur l'ensemble des données de surveillance. Les mesures manquantes ne sont ni interpolées ni remplacées par des valeurs égales à zéro.
+
+Lorsque les variations en pourcentage des signaux viraux dans les eaux usées sont calculées, la moyenne de la fenêtre calendaire la plus récente est comparée à celle de la fenêtre immédiatement précédente, de même durée et sans chevauchement. Aucune variation en pourcentage n'est calculée lorsque l'une des deux fenêtres contient un nombre insuffisant de mesures valides ou lorsque la moyenne de la fenêtre précédente est égale à zéro.
+
+Les moyennes mobiles sont destinées à faciliter la visualisation descriptive et l'interprétation des tendances observées dans les eaux usées. Les projections à court terme sont générées à partir des mesures individuelles non lissées, plutôt qu'à partir des moyennes mobiles. Des informations complémentaires sont disponibles sur la page consacrée à la [méthodologie des projections dans les eaux usées](/fr/ww-projection-methodology/).
+
+### Publication des données et actualisation du site Web
+
+Les échantillons d'eaux usées sont analysés chaque semaine, et les résultats sont généralement disponibles le mardi. Le site Web vérifie automatiquement la disponibilité de nouvelles données de surveillance les lundis, mardis et mercredis soir (heure locale d'Ottawa).
+
+Par conséquent, le délai entre le prélèvement des échantillons et la publication des données peut varier selon le jour de prélèvement. Des délais supplémentaires peuvent survenir lorsque les résultats analytiques ne satisfont pas aux critères de contrôle qualité, reflétant les normes rigoureuses appliquées pour garantir la fiabilité des mesures.

@@ -1,31 +1,34 @@
+
 key,en,fr
 home,Home,Accueil
 viz,Visualizations,Visualisations
-obs_cases, Observed Cases, Observed Cases
-obs_hosp_census,Observed Hospital Census,Recensement des hôpitaux observés
-obs_daily_hosp_adms,Observed Daily Hospital Admissions,Admissions quotidiennes à l'hôpital
-peak_hosp_projs,Peak hospitalization projections,Projections d'hospitalisation de pointe
-case_proj, Case Projections, Case Projections
-hosp_projs,Hospitalization Projections,Projections d'hospitalisation
-vent_projs,Ventilator Projections,Projections de ventilateur
-death_viz,Death visualization,Visualisation de la mort
+obs_cases,Observed Cases,Cas observés
+obs_hosp_census,Observed Hospital Census,Occupation hospitalière observée
+obs_daily_hosp_adms,Observed Daily Hospital Admissions,Admissions hospitalières quotidiennes observées
+peak_hosp_projs,Peak hospitalization projections,Projections du pic d'hospitalisations
+case_proj,Case Projections,Projections des cas
+hosp_projs,Hospitalization Projections,Projections des hospitalisations
+vent_projs,Ventilator Projections,Projections des besoins en ventilation mécanique
+death_viz,Death visualization,Visualisation des décès
 phys_dist,Physical distancing,Distanciation physique
-wastewater, Wastewater, Wastewater
-ww_viz, Wastewater visualization, Wastewater visualization
-definitions,Definitions,D�finitions
+wastewater,Wastewater monitoring results,Résultats de surveillance des eaux usées
+ww_viz,Wastewater visualization,Visualisation des données d'eaux usées
+ww_proj,Wastewater projections,Projections des signaux viraux
+definitions,Definitions,Définitions
 model,Methods,Méthodes
 model_params,Model parameters,Paramètres du modèle
-proj_models, Projection models, Projection models
-ww_surv, Wastewater surveillance, Wastewater surveillance
-phys_math, How physical distancing affects projections, How physical distancing affects projections
+proj_models,Projection models,Modèles de projection
+ww_surv,Wastewater surveillance,Surveillance des eaux usées
+ww_surv_proj,Wastewater surveillance projection,Méthodologie des projections des eaux usées
+phys_math,How physical distancing affects projections,Influence de la distanciation physique sur les projections
 hosp_data,Hospital data,Données hospitalières
 inp_params,Input parameters,Paramètres d'entrée
-plot_data, Plot data, Plot data
+plot_data,Plot data,Données des graphiques
 refs,References,Références
 more,More,Plus
 model_use,Model use,Utilisation du modèle
 model_acc,Model accuracy,Précision du modèle
 scens_phys_dist,Scenarios of physical distancing,Scénarios de distanciation physique
-phys_dist_effect,Physical distancing effectiveness,Efficacité de l'éloignement physique
+phys_dist_effect,Physical distancing effectiveness,Efficacité de la distanciation physique
 contact,Contact,Contact
-changelog,Changelog,Changelog
+changelog,Changelog,Historique des modifications

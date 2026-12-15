@@ -1,301 +1,345 @@
+
 ---
-title: Changelog
+title: Historique des modifications
 ---
+
+# V3.7.0
+2026-12-14
+
+### Modernisation du site Web et de la navigation
+
+- Réorientation du site Web, initialement consacré à la surveillance de la COVID-19, vers la surveillance des virus respiratoires dans les eaux usées, avec la présentation des résultats pour le SARS-CoV-2, le virus de la grippe A et le virus respiratoire syncytial (VRS).
+- Actualisation des titres du site Web, du contenu de la page d'accueil et de la navigation bilingue afin de refléter cet élargissement du programme de surveillance.
+- Réorganisation des résultats de surveillance des eaux usées en deux pages distinctes :
+  - [Visualisation des données d'eaux usées](/fr/wastewater/).
+  - [Projections des signaux viraux dans les eaux usées](/fr/ww-historic-performance/).
+- Transfert des estimations de croissance du signal du SARS-CoV-2 vers la page consacrée aux projections.
+- Retrait des graphiques historiques de performance des projections de l'interface publique, tout en conservant le code associé.
+- Amélioration des traductions françaises et de la cohérence entre les versions anglaise et française du site Web.
+
+### Traitement et visualisation des données d'eaux usées
+
+- Amélioration de la gestion des mesures manquantes et des échantillons non analysés, tout en conservant les valeurs égales à zéro rapportées dans la base de données.
+- Organisation chronologique des mesures et amélioration de la validation des données.
+- Remplacement des moyennes mobiles fondées sur un nombre fixe d'observations par des moyennes mobiles arithmétiques calculées sur des fenêtres calendaires, afin de tenir compte des changements historiques de la fréquence des analyses en laboratoire.
+- Introduction de critères relatifs au nombre minimal de mesures valides nécessaires au calcul des moyennes mobiles.
+- Actualisation du calcul des variations en pourcentage du signal du SARS-CoV-2 dans les eaux usées, à partir de fenêtres calendaires consécutives et sans chevauchement.
+- Mise en place d'échelles dynamiques de l'axe vertical propres à chaque virus, fondées sur les données d'eaux usées des six derniers mois calendaires.
+- Amélioration de l'affichage des dates sur les graphiques par l'ajout de l'année.
+- Harmonisation de la présentation des dates de génération du site Web, du dernier prélèvement et de la dernière publication des données.
+- Actualisation de la [méthodologie de surveillance des eaux usées](/fr/model/#wastewater) afin de refléter les pratiques actuelles de prélèvement, d'analyse en laboratoire, de traitement des données et de publication des résultats.
+- Actualisation des descriptions des graphiques, des définitions et des recommandations relatives à l'interprétation des résultats.
+
+### Projections des signaux viraux et méthodologie statistique
+
+- Mise à jour du modèle de projection du signal du SARS-CoV-2 dans les eaux usées afin d'assurer sa compatibilité avec EpiNow2 version 1.8.0.
+- Amélioration des diagnostics de convergence du modèle statistique et de la présentation des intervalles de crédibilité.
+- Amélioration de la prise en compte des intervalles irréguliers entre les prélèvements et des observations quotidiennes manquantes dans le modèle de projection.
+- Ajout d'une page présentant la [méthodologie des projections des eaux usées](/fr/ww-projection-methodology/), décrivant le modèle statistique, ses hypothèses et ses limites.
+- Ajout des dates de référence des projections, notamment la date de la dernière observation, la date d'exécution du modèle et la période de projection.
+- Mise en place d'un avertissement automatique lorsque les projections sont obsolètes.
+- Clarification de l'interprétation des estimations de croissance du signal viral et des incertitudes associées.
+
+### Actualisation automatisée et améliorations techniques
+
+- Rétablissement de l'actualisation automatisée des données de surveillance et des projections des eaux usées.
+- Actualisation de la récupération des données de Santé publique Ottawa afin de tenir compte des modifications apportées aux services de données sources.
+- Amélioration de la fiabilité de la récupération automatisée des données et de la génération du site Web.
+- Amélioration de la gestion des erreurs des processus automatisés afin de réduire le risque de perte des projections précédemment générées en cas d'échec de l'exécution du modèle.
+- Optimisation du calendrier d'actualisation automatique, avec des mises à jour programmées les lundis, mardis et mercredis soir, en fonction de la disponibilité des résultats de laboratoire.
 
 # V3.6.0
 2022-02-24
 
-- Hospital projections added to homepage.
+- Ajout des projections d'hospitalisation à la page d'accueil.
 
 # V3.5.0
 2022-01-28
 
-- Wastewater projections and growth estimates added to [Wastewater](/wastewater) page.
+- Ajout des projections et des estimations de croissance du signal viral à la page de [surveillance des eaux usées](/fr/wastewater/).
 
 # V3.4.0
 2021-06-16
 
-- Updates to the [Wastewater](/wastewater) page. Variant plot updated to include a midpoint rolling average. Details on variants of interest/concern detection included in page.
+- Mise à jour de la page de [surveillance des eaux usées](/fr/wastewater/).
+- Actualisation du graphique des variants afin d'inclure une moyenne mobile centrée.
+- Ajout d'informations sur la détection des variants d'intérêt et des variants préoccupants.
 
 # V3.3.3
 2021-04-08
 
-- Plot added to the [Wastewater](/wastewater) page visualizing proportion of variant B.1.1.7 RNA detected in wastewater.
+- Ajout d'un graphique à la page de [surveillance des eaux usées](/fr/wastewater/) présentant la proportion d'ARN du variant B.1.1.7 détectée dans les eaux usées.
 
 # V3.3.2
 2021-03-26
 
-- Short-term hospitalization projections added.
-- Wastewater Midpoint mean viral signal omits dates flagged by wastewater researchers with potential data concerns.
+- Ajout des projections d'hospitalisation à court terme.
+- Exclusion, dans le calcul de la moyenne mobile centrée du signal viral dans les eaux usées, des dates signalées par les chercheurs comme présentant de possibles problèmes de qualité des données.
 
 # V3.3.1
 2021-03-19
 
-- Long term case and hospitalization projections removed from the homepage. Short-term hospitalization projections to be added in next update.
+- Retrait des projections à long terme des cas et des hospitalisations de la page d'accueil.
+- Ajout prévu des projections d'hospitalisation à court terme lors de la prochaine mise à jour.
 
 # V3.3.0
 2020-11-26
 
-- Short-term case projections added to the homepage. See [More](more) for a discussion about model interpretation and [Methods](methods) for how the projections where created.
+- Ajout des projections de cas à court terme à la page d'accueil.
+- Consultez la page [Plus](/fr/more/) pour une discussion sur l'interprétation du modèle et la page [Méthodes](/fr/model/) pour des informations sur la manière dont les projections ont été générées.
 
 # V3.2.0
 2020-10-27
 
-- Updates to [wastewater](/wastewater) page.
+- Mise à jour de la page de [surveillance des eaux usées](/fr/wastewater/).
 
 # V3.1.0
 2020-10-13
 
-- [Wastewater](/wastewater) page added describing covid-19 wastewater
-surveillance.
+- Ajout d'une page de [surveillance des eaux usées](/fr/wastewater/) décrivant la surveillance de la COVID-19 dans les eaux usées.
 
 # V3.0.0
 2020-10-05
 
-- Case data & projections have been added to the website. See [model](/model)
-for more details on how projections for cases were created including input
-parameters.
-- Ventilator & peak projections removed from website.
-- Death figure removed from website.
+- Ajout des données et des projections relatives aux cas de COVID-19 sur le site Web.
+- Consultez la page [Méthodes](/fr/model/) pour davantage d'informations sur la génération des projections de cas et les paramètres d'entrée du modèle.
+- Retrait des projections relatives aux besoins en ventilation mécanique et aux pics d'hospitalisation.
+- Retrait du graphique des décès.
 
 # V2.3.0
 2020-08-05
 
-- Projections use OPH hospitalization data from 07/07/2020 onwards.
-- Updates to definitions.
+- Utilisation des données d'hospitalisation de Santé publique Ottawa à compter du 7 juillet 2020 pour les projections.
+- Mise à jour des définitions.
 
 # V2.2.0
 2020-06-22
 
-- Homepage and contact page available in French.
-- Physical distancing data removed.
+- Mise à disposition de la page d'accueil et de la page de contact en français.
+- Retrait des données relatives à la distanciation physique.
 
 # V2.1.4
 2020-06-15
 
-- Increased transmission projections reduced from 20% to 10%.
+- Réduction de 20 % à 10 % de l'augmentation de la transmission considérée dans les projections.
 
 # V2.1.3
 2020-06-01
 
-- Changes to colours of plots and removal of redundant headings.
+- Modification des couleurs des graphiques.
+- Suppression des titres redondants.
 
 # V2.1.2
 2020-05-29
 
-- Updated figures in [more](/more).
+- Mise à jour des graphiques de la page [Plus](/fr/more/).
 
 # V2.1.1
 2020-05-25
 
-- Data is now specific to Ottawa residents currently hospitalized.
-- Added definitions on homepage.
-- Change in terminology from distancing to transmission in projection plots.
-- Update to figures in [more](/more).
+- Les données concernent désormais spécifiquement les résidents d'Ottawa actuellement hospitalisés.
+- Ajout de définitions à la page d'accueil.
+- Remplacement du terme « distanciation » par « transmission » dans les graphiques de projection.
+- Mise à jour des graphiques de la page [Plus](/fr/more/).
 
 # V2.1.0
 2020-05-22
 
-- Hospitalization data switched from TOH to entire Ottawa region to 2020-05-20
-- Changes to model parameters:
-  - ICU_prop set to 0.214
-  - vent_prop set to 0.667
-  - hosp_LOS set to 11.57
-  - mkt_share set to 1
-  - region_pop set to 1049486
-- New plots added:
-  - Observed daily hospital admissions
-  - Observed daily deaths
-- Changes to the colour scheme of plots
+- Remplacement des données d'hospitalisation de L'Hôpital d'Ottawa (TOH) par celles de l'ensemble de la région d'Ottawa, jusqu'au 20 mai 2020.
+- Modification des paramètres du modèle :
+  - ICU_prop fixé à 0.214.
+  - vent_prop fixé à 0.667.
+  - hosp_LOS fixé à 11.57.
+  - mkt_share fixé à 1.
+  - region_pop fixé à 1049486.
+- Ajout de nouveaux graphiques :
+  - Admissions hospitalières quotidiennes observées.
+  - Décès quotidiens observés.
+- Modification de la palette de couleurs des graphiques.
 
 # V2.0.1
 2020-05-11
 
-- Minor changes to model parameters:
-  - sd_percent_change_current changed from 1.1 to 1.
-  - sd_percent_change_reduction_20 changed from 0.9 to 0.8.
-  - Previously these parameters were modified to correct for hospitalizations of
-  long-term care home patients.
-- Documentation on why ICU and death projections have been removed.
+- Modifications mineures des paramètres du modèle :
+  - sd_percent_change_current modifié de 1.1 à 1.
+  - sd_percent_change_reduction_20 modifié de 0.9 à 0.8.
+  - Ces paramètres avaient précédemment été modifiés afin de tenir compte des hospitalisations de résidents d'établissements de soins de longue durée.
+- Ajout d'une documentation expliquant les raisons du retrait des projections relatives aux soins intensifs et aux décès.
 
 # V2.0.0
 2020-05-07
 
-- Replaced Ottawa hospital census data with The Ottawa Hospital (TOH) census
-data to 2020-05-05.
-- Projections are now done using the Bayseian SEIR
-[extension](https://github.com/pennsignals/chime_sims) of the CHIME model.
-  - Model uses existing TOH census data to generate simulated projections for
-  hospitalizations and ventilator usage.
-  - Model parameters updated and can be viewed [here](/model#parameters).
-- Projections made based on current effective physical distancing and 20%
-reduction in physical distancing from current measures with confidence
-intervals.
-- ICU and death projections removed.
+- Remplacement des données d'occupation hospitalière d'Ottawa par celles de L'Hôpital d'Ottawa (TOH), jusqu'au 5 mai 2020.
+- Les projections sont désormais réalisées à l'aide de l'[extension bayésienne SEIR](https://github.com/pennsignals/chime_sims) du modèle CHIME.
+  - Le modèle utilise les données d'occupation hospitalière de L'Hôpital d'Ottawa pour générer des projections simulées des hospitalisations et des besoins en ventilation mécanique.
+  - Les paramètres du modèle ont été actualisés et peuvent être consultés [ici](/fr/model/#parameters).
+- Les projections sont réalisées en fonction du niveau actuel de distanciation physique effective et d'une réduction de 20 % de la distanciation physique par rapport aux mesures en vigueur, avec des intervalles de confiance.
+- Retrait des projections relatives aux soins intensifs et aux décès.
 
 # V1.5.2
 2020-04-27
 
-- Changes to model parameters:
-  - Initial doubling time set to 4 days.
-  - Physical distancing implementation set to 50-70% (Current effective physical
-  distancing set to 58%).
-- Current effective physical distancing value added to projection legends.
-- Note added regarding observed deaths in Ottawa.
+- Modification des paramètres du modèle :
+  - Temps de doublement initial fixé à 4 jours.
+  - Niveau de distanciation physique fixé entre 50 % et 70 %, avec une distanciation physique effective actuelle estimée à 58 %.
+- Ajout de la valeur actuelle de distanciation physique effective aux légendes des graphiques de projection.
+- Ajout d'une remarque concernant les décès observés à Ottawa.
 
 # V1.5.1
 2020-04-23
 
-- Updated Ottawa hospital census data to 2020-04-22.
-- Updated parameters based on observed hospitalization at the Ottawa Hospital
-from April 8 to 18. This time period was chosen because it represented a period
-of steady state when admissions equaled discharges. Estimates based on the
-proportion of hospital census in ICU or ventilated.
-  - ICU % changed from 0.75 to 0.96 (based on 37% of observed hospitalizations).
-  - Ventilated % changed from 0.5 to 0.73 (based on 28% of observed
-  hospitalizations).
-  - ICU length of stay changed from 16 to 10 days.
+- Mise à jour des données d'occupation hospitalière d'Ottawa jusqu'au 22 avril 2020.
+- Actualisation des paramètres à partir des hospitalisations observées à L'Hôpital d'Ottawa entre le 8 et le 18 avril. Cette période a été sélectionnée parce qu'elle représentait une situation d'équilibre, durant laquelle le nombre d'admissions était égal au nombre de sorties. Les estimations reposent sur la proportion de patients hospitalisés en soins intensifs ou nécessitant une ventilation mécanique.
+  - Proportion de patients en soins intensifs modifiée de 0.75 à 0.96, sur la base de 37 % des hospitalisations observées.
+  - Proportion de patients sous ventilation mécanique modifiée de 0.5 à 0.73, sur la base de 28 % des hospitalisations observées.
+  - Durée de séjour en soins intensifs réduite de 16 à 10 jours.
 
 # V1.5.0
 2020-04-20
 
-- Updated Ottawa hospital census data to 2020-04-19.
-- New dashboard providing current hospitalization data updated daily.
-- Minor changes to model parameters:
-  - Current effective physical distancing set to 63%. Projections made for
-  50%, current, and 70% physical distancing.
-  - Date of physical distancing implementation set to 2020-04-20.
+- Mise à jour des données d'occupation hospitalière d'Ottawa jusqu'au 19 avril 2020.
+- Ajout d'un tableau de bord présentant les données d'hospitalisation actuelles, actualisées quotidiennement.
+- Modifications mineures des paramètres du modèle :
+  - Distanciation physique effective actuelle fixée à 63 %. Les projections sont réalisées pour des niveaux de distanciation physique de 50 %, du niveau actuel et de 70 %.
+  - Date de mise en œuvre de la distanciation physique fixée au 20 avril 2020.
 
 # V1.4.1
 2020-04-17
 
-- Updated Ottawa hospital census data to 2020-04-16.
-- Minor changes to model parameters:
-  - Current # of hospitalized patients changed from 43 to 37.
-  - Date of physical distancing implementation set to 2020-04-17.
+- Mise à jour des données d'occupation hospitalière d'Ottawa jusqu'au 16 avril 2020.
+- Modifications mineures des paramètres du modèle :
+  - Nombre actuel de patients hospitalisés modifié de 43 à 37.
+  - Date de mise en œuvre de la distanciation physique fixée au 17 avril 2020.
 
 # V1.4.0
 2020-04-16
 
-- Updated Ottawa hospital census data to 2020-04-15.
-- Changes to model parameters:
-  - Doubling time changed from 5 days to 31.98 days based on observed doubling
-  time in the last week.
-  - Changed physical distancing % from 50-70 to 0-20. Based on current observed
-  doubling time, effective physical distancing is currently at 50%; and
-  obtaining 60% or 70% physical distancing means an increase in physical
-  distancing by 10% or 20% respectively.
-  - Infectious days changed from 10 days to 7 days.
-- Edits to documentation.
+- Mise à jour des données d'occupation hospitalière d'Ottawa jusqu'au 15 avril 2020.
+- Modification des paramètres du modèle :
+  - Temps de doublement modifié de 5 à 31,98 jours, sur la base du temps de doublement observé au cours de la semaine précédente.
+  - Modification des pourcentages de distanciation physique, passant de 50–70 % à 0–20 %. Selon le temps de doublement observé, la distanciation physique effective actuelle est estimée à 50 %. Atteindre une distanciation physique de 60 % ou 70 % correspond donc à une augmentation respective de 10 ou 20 points de pourcentage.
+  - Durée de la période infectieuse réduite de 10 à 7 jours.
+- Mise à jour de la documentation.
 
 # V1.3.0
 2020-04-15
 
-- Updated Ottawa hospital census data to 2020-04-14
-- New figure: Observed census & doubling time
-  - Figure displays observed acute-care and ICU census in Ottawa
-  - Figure estimates weekly doubling time based on observed data
+- Mise à jour des données d'occupation hospitalière d'Ottawa jusqu'au 14 avril 2020.
+- Ajout d'un nouveau graphique présentant l'occupation hospitalière observée et le temps de doublement :
+  - Présentation de l'occupation observée des lits de soins aigus et de soins intensifs à Ottawa.
+  - Estimation du temps de doublement hebdomadaire à partir des données observées.
 
 # V1.2.1
-2020-04-14 (12:30pm)
+2020-04-14 (12 h 30)
 
-- Updated Ottawa hospital census data to 2020-04-13
-- No change in model parameters.
+- Mise à jour des données d'occupation hospitalière d'Ottawa jusqu'au 13 avril 2020.
+- Aucun changement apporté aux paramètres du modèle.
 
 # V1.2.0
-2020-04-14 (9:30am)
+2020-04-14 (9 h 30)
 
-- Updated Ottawa hospital census data to 2020-04-12
-- Changes to model parameters:
-  - Doubling time changed from 4 days to 5 days
-  - Date of physical distancing implementation set to 2020-04-12
-  - Infectious days changed from 14 days to 10 days
-- Edits to documentation
+- Mise à jour des données d'occupation hospitalière d'Ottawa jusqu'au 12 avril 2020.
+- Modification des paramètres du modèle :
+  - Temps de doublement modifié de 4 à 5 jours.
+  - Date de mise en œuvre de la distanciation physique fixée au 12 avril 2020.
+  - Durée de la période infectieuse réduite de 14 à 10 jours.
+- Mise à jour de la documentation.
 
 # V1.1.4
 2020-04-11
 
-- Updated Ottawa hospital census data to 2020-04-10
-- COVID-19 icon added to navbar. 
-- No change in model parameters.
+- Mise à jour des données d'occupation hospitalière d'Ottawa jusqu'au 10 avril 2020.
+- Ajout d'une icône COVID-19 à la barre de navigation.
+- Aucun changement apporté aux paramètres du modèle.
 
 # V1.1.3
 2020-04-10
 
-- Updated Ottawa hospital census data to 2020-04-09
-- No change in model parameters.
-- Improvements to figures.
+- Mise à jour des données d'occupation hospitalière d'Ottawa jusqu'au 9 avril 2020.
+- Aucun changement apporté aux paramètres du modèle.
+- Amélioration des graphiques.
 
 # V1.1.2
 2020-04-09
 
-- Updated Ottawa hospital census data to 2020-04-08
-- Used doubling time of 4 days as opposed to first hospitalization date to
-generate projections
-- Improvements to documentation, including additional figures
+- Mise à jour des données d'occupation hospitalière d'Ottawa jusqu'au 8 avril 2020.
+- Utilisation d'un temps de doublement de 4 jours, plutôt que de la date de la première hospitalisation, pour générer les projections.
+- Amélioration de la documentation, notamment par l'ajout de graphiques supplémentaires.
 
 # V1.1.1
 2020-04-08
 
-- Improvements to mobile version of website
+- Amélioration de la version mobile du site Web.
 
 # V1.1.0
 2020-04-08
 
-- Projections added:
-  - Peak hospitalizations
-- Updates to documentation
+- Ajout de projections :
+  - Pic d'hospitalisations.
+- Mise à jour de la documentation.
 
 # V1.0.0
 2020-04-07
 
-- Website now public
-- Updated Ottawa hospital census data to 2020-04-06
+- Mise en ligne publique du site Web.
+- Mise à jour des données d'occupation hospitalière d'Ottawa jusqu'au 6 avril 2020.
 
 # V0.3.0
 2020-04-06
 
-- Updated Ottawa hospital census data to 2020-04-04
-- Projections added:
-    - Census and daily acute care hospitalizations
-- Expanded description of documentation
+- Mise à jour des données d'occupation hospitalière d'Ottawa jusqu'au 4 avril 2020.
+- Ajout de projections :
+  - Occupation des lits de soins aigus et hospitalisations quotidiennes en soins aigus.
+- Développement de la documentation descriptive.
 
 # V0.2.0
 2020-04-03
 
-- Updated Ottawa hospital census data to 2020-04-02.
-- Projections added:
-    - Daily admissions.
-    - Daily and total deaths in hospital (provisional).
-- Overview updated.
-- Improvements to the labels and figures.
+- Mise à jour des données d'occupation hospitalière d'Ottawa jusqu'au 2 avril 2020.
+- Ajout de projections :
+  - Admissions quotidiennes.
+  - Décès quotidiens et cumulés à l'hôpital (provisoires).
+- Mise à jour de la présentation générale.
+- Amélioration des libellés et des graphiques.
 
-Changes to key parameters:
+Modification des principaux paramètres :
 
-- Census (acute and ICU) = 24 patients. Ottawa hospital census data to 2020-04-03.
-- Hospital bed doubling time = 4 days.
-- Model rojections are based on the CHIME model v1.1.2
+- Occupation hospitalière (soins aigus et soins intensifs) : 24 patients. Données d'occupation hospitalière d'Ottawa jusqu'au 3 avril 2020.
+- Temps de doublement de l'occupation des lits hospitaliers : 4 jours.
+- Projections fondées sur la version 1.1.2 du modèle CHIME.
 
-# V0.1.0 
+# V0.1.0
 2020-04-01
 
-Initial projections based on Ottawa hospital census data to 2020-03-29.
+Premières projections fondées sur les données d'occupation hospitalière d'Ottawa jusqu'au 29 mars 2020.
 
-Key parameters:
+Principaux paramètres :
 
-- Census (acute and ICU) = 21 patients
-- Hospital bed doubling time = 4 days
-- Model Projections are based on the [CHIME model](https://penn-chime.phl.io/) v1.1.0
+- Occupation hospitalière (soins aigus et soins intensifs) : 21 patients.
+- Temps de doublement de l'occupation des lits hospitaliers : 4 jours.
+- Projections fondées sur la version 1.1.0 du [modèle CHIME](https://penn-chime.phl.io/).
+<!--
+# Feuille de route initiale (archive historique)
 
-# Roadmap
+L'objectif principal initial de ce site était de visualiser les projections relatives à Ottawa à partir de modèles développés par d'autres équipes.
 
-The main purpose of this site is to visualize Ottawa-based projections for models performed by other teams.
+Les priorités de développement initialement identifiées étaient les suivantes :
 
-- Review and update model parameters based on recent published studies. Priories for review:
-    - ventilated patients
-    - deaths
-- Add plot for observed hospital census trend, with estimated doubling time. 
+- Examiner et actualiser les paramètres du modèle en fonction des études scientifiques récemment publiées, en accordant la priorité :
+  - Aux patients nécessitant une ventilation mécanique.
+  - Aux décès.
+- Ajouter un graphique présentant les tendances observées de l'occupation hospitalière, accompagné d'une estimation du temps de doublement.
+-->
 
+# Feuille de route
 
+Le site Web vise à fournir des informations accessibles, fiables et actualisées sur la circulation des virus respiratoires à Ottawa grâce à la surveillance des eaux usées.
 
+Les développements futurs comprennent :
+
+- Le développement et la validation de projections à court terme des signaux viraux de la grippe A et du VRS dans les eaux usées.
+- L'évaluation des paramètres de modélisation propres à chaque virus et des performances des projections.
+- La poursuite de l'amélioration de la visualisation et de l'interprétation des données de surveillance des eaux usées.
+- L'amélioration continue du traitement automatisé des données, du contrôle qualité et de la fiabilité du site Web.
+- La poursuite du développement d'informations bilingues et accessibles en matière de santé publique.
 

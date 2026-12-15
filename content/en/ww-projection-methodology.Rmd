@@ -1,0 +1,111 @@
+
+---
+title: "Wastewater surveillance projection"
+link-citations: true
+bibliography: refs.bib
+params:
+    lang: "en"
+---
+
+Wastewater surveillance provides complementary information on the circulation of SARS-CoV-2 within the Ottawa community. In addition to monitoring observed viral signals, short-term projections are generated to estimate the potential evolution of SARS-CoV-2 concentrations in wastewater over the following seven days.
+
+Current projections, growth estimates and historical model performance are available [here](/ww-historic-performance/).
+
+## Wastewater data
+
+The wastewater data used to generate projections are publicly available through the [Ottawa wastewater surveillance database](https://github.com/Big-Life-Lab/PHESD).
+
+Wastewater samples are collected at the Robert O. Pickard Environmental Centre (ROPEC). SARS-CoV-2 viral signals are quantified using two genetic targets (N1 and N2) and standardized using Pepper Mild Mottle Virus (PMMoV).
+
+Additional information on wastewater sampling, laboratory analysis and data reporting is available in the [wastewater surveillance methodology](/model/#wastewater).
+
+The projections are generated using the quality-controlled, PMMoV-normalized SARS-CoV-2 signal. Before modelling, the normalized viral signal is multiplied by one million and converted to integer values to accommodate the model's observation structure. These values represent scaled wastewater measurements and should not be interpreted as infection counts.
+
+## Statistical modelling
+
+Short-term wastewater projections are generated using the Bayesian modelling framework implemented in the R package [EpiNow2](https://epiforecasts.io/EpiNow2/).
+
+Originally developed to estimate infectious disease transmission dynamics from reported case data, this framework is applied here to wastewater viral signals to estimate temporal changes and generate short-term projections.
+
+The model uses the most recent seven months of wastewater data to estimate underlying temporal dynamics and project the viral signal over a seven-day forecast horizon.
+
+Missing sampling days are retained as missing observations rather than being assigned zero viral concentrations.
+
+## Model parameters and assumptions
+
+The model incorporates previously published estimates of the SARS-CoV-2 generation time and incubation period.
+
+The generation time is represented by a gamma distribution based on the estimates published by [Ganyani et al. (2020)](https://doi.org/10.2807/1560-7917.ES.2020.25.17.2000257).
+
+The incubation period is represented by a log-normal distribution based on the estimates published by [Lauer et al. (2020)](https://doi.org/10.7326/M20-0504).
+
+Both distributions are truncated at 15 days. No additional reporting delay distribution is specified.
+
+These epidemiological distributions were originally developed using clinical and epidemiological data rather than wastewater measurements. Their application to wastewater surveillance therefore represents a modelling assumption and does not explicitly account for the timing and variability of viral shedding into wastewater.
+
+## Short-term projections
+
+The model generates daily estimates of the wastewater viral signal and projects its potential evolution over the following seven days.
+
+The projected median represents the central estimate of the modelled viral signal. The shaded area surrounding the projection represents the 75% Bayesian credible interval, reflecting uncertainty associated with the model estimates.
+
+The model execution date, latest available wastewater observation and forecast end date are provided alongside the current projections.
+
+## Interpretation of growth estimates
+
+The model also provides estimates describing the direction and rate of change of the wastewater viral signal.
+
+- **Expected change in viral signal:** A qualitative assessment of the expected direction of change based on the model's posterior distribution.
+
+- **Effective reproduction number (R):** A model-derived indicator of growth dynamics. Values above one generally indicate increasing signals, whereas values below one indicate decreasing signals. When derived from wastewater measurements, this indicator should not be interpreted as a direct estimate of person-to-person transmission.
+
+- **Rate of growth:** The estimated daily exponential growth rate of the modelled viral signal. Positive values indicate an increasing signal, whereas negative values indicate a decreasing signal.
+
+- **Doubling or halving time:** The estimated time required for the viral signal to double or decrease by half if the estimated growth rate remains constant.
+
+When the credible interval of the growth rate includes zero, the direction of change remains uncertain. In this situation, doubling and halving time estimates should be interpreted with particular caution.
+
+## Historical model performance
+
+Historical projections are available to illustrate model performance during previous periods of SARS-CoV-2 circulation.
+
+These projections compare previously generated forecasts with subsequently observed wastewater viral signals. Historical examples from 2021 and 2022 are retained to provide context for the interpretation of current projections.
+
+These historical comparisons do not constitute an independent validation of the current model implementation.
+
+## Uncertainty and limitations
+
+Wastewater projections are influenced by uncertainties associated with both environmental measurements and statistical modelling.
+
+Factors that may affect the accuracy of projections include:
+
+- Variability in wastewater sampling and laboratory measurements.
+- Changes in viral shedding patterns within the population.
+- Variability in wastewater composition and PMMoV normalization.
+- Missing observations and delays in data reporting.
+- Changes in SARS-CoV-2 variants and population immunity.
+- Assumptions associated with the statistical model and epidemiological distributions.
+
+Wastewater projections should not be interpreted as direct forecasts of infection counts, hospital admissions or individual infection risk.
+
+They provide complementary information on potential short-term changes in community-level viral circulation and should be interpreted alongside observed wastewater trends and other relevant public health indicators.
+
+## Model implementation and updates
+
+The original wastewater projection framework was implemented using EpiNow2 version 1.3.2. The current implementation uses EpiNow2 version 1.8.0.
+
+The migration retains the original modelling approach, forecast horizon and epidemiological parameter sources. However, changes in distribution parameterization and statistical implementation mean that the current model is not strictly equivalent to the original version.
+
+In particular, the representation of uncertainty in the generation time distribution involves an approximation introduced by the updated modelling framework.
+
+Projections should therefore be interpreted with consideration of these methodological differences.
+
+## References
+
+- Abbott et al. (2020). Estimating the time-varying reproduction number of SARS-CoV-2 using national and subnational case counts. [Wellcome Open Research](https://doi.org/10.12688/wellcomeopenres.16006.2).
+
+- Ganyani et al. (2020). Estimating the generation interval for coronavirus disease (COVID-19) based on symptom onset data. [Eurosurveillance](https://doi.org/10.2807/1560-7917.ES.2020.25.17.2000257).
+
+- Lauer et al. (2020). The incubation period of coronavirus disease 2019 (COVID-19) from publicly reported confirmed cases: estimation and application. [Annals of Internal Medicine](https://doi.org/10.7326/M20-0504).
+
+- [EpiNow2 documentation](https://epiforecasts.io/EpiNow2/).

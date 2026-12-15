@@ -1,5 +1,5 @@
 ---
-title: "WW historic projections performance"
+title: "Wastewater viral signal projections"
 output: html_document
 ---
 
@@ -22,29 +22,102 @@ source("../../R/epinow_functions.R")
 source("../../R/wastewater.R")
 source("../../R/observed_data.R")
 
-ww_data <-
+ww_current_data <-
   read.csv("https://raw.githubusercontent.com/Big-Life-Lab/PHESD/main/Wastewater/Ottawa/Data/wastewater_virus.csv")
 
-ww_clean <- wastewater_prep(ww_data) %>%
+ww_clean <- wastewater_prep(ww_current_data) %>%
   select(date, N1_N2_avg, N1_N2_avg_clean) %>%
-  mutate(date = as.Date(date))
+  mutate(date = as.Date(date)) %>%
+  arrange(date)
 
-load("../../Model Validation/ww_projections_development/Data/historic_ww_proj.RData")
+# Historical projection data - temporarily disabled
+# Uncomment to restore historical projections
+# load("../../Model Validation/ww_projections_development/Data/historic_ww_proj.RData")
 load("../../Data/short_term_ww_proj.RData")
 ```
+For more information on the statistical model, assumptions
+and limitations, please refer to the
+[wastewater projection methodology](/ww-projection-methodology/).
 
-## Current WW Projections
+## Current Wastewater Projections
 
+```{r projection-metadata, echo=FALSE, warning=FALSE, message=FALSE, results='asis'}
+
+if (exists("ww_forecast_metadata")) {
+
+  metadata <- ww_forecast_metadata
+
+  cat(
+    "**Latest wastewater observation:** ",
+    format(metadata$latest_observation_date, "%B %d, %Y"),
+    "\n\n",
+    sep = ""
+  )
+
+  cat(
+    "**Model last updated:** ",
+    format(metadata$model_execution_date, "%B %d, %Y"),
+    "\n\n",
+    sep = ""
+  )
+
+  cat(
+    "**Forecast available through:** ",
+    format(metadata$forecast_end_date, "%B %d, %Y"),
+    "\n\n",
+    sep = ""
+  )
+
+  cat(
+    '<div id="forecast-expiry-warning" ',
+    'data-expiry="',
+    format(metadata$forecast_end_date, "%Y-%m-%d"),
+    '" style="display:none; border-left:4px solid #d97706; ',
+    'background-color:#fff7ed; color:#7c2d12; ',
+    'padding:12px; margin:15px 0;">',
+    '<strong>Warning: Outdated projections.</strong> ',
+    'The forecast period has ended. ',
+    'These estimates may no longer reflect current wastewater viral trends.',
+    '</div>\n\n',
+    sep = ""
+  )
+
+} else {
+
+  cat(
+    "> **Warning:** Projection metadata are unavailable. ",
+    "The date of the last model update cannot be verified.",
+    "\n\n",
+    sep = ""
+  )
+
+}
+```
+<script src="/js/forecast-expiry.js" defer></script>
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
 ww_normalized <- ww_clean %>%
-  mutate(N1_N2_avg_clean = N1_N2_avg_clean*1000000)
-
+  filter(
+    date <= if (exists("ww_forecast_metadata")) {
+      ww_forecast_metadata$model_end_date
+    } else {
+      max(
+        ww_forecast[[1]]$date[
+          ww_forecast[[1]]$variable == "reported_cases" &
+          ww_forecast[[1]]$type == "forecast"
+        ],
+        na.rm = TRUE
+      ) - 7
+    }
+  ) %>%
+  mutate(N1_N2_avg_clean = N1_N2_avg_clean * 1000000) %>%
+  arrange(date)
 short_term_plot(
   projections = ww_forecast[[1]],
   obs_data = ww_normalized,
   obs_column = "N1_N2_avg_clean",
   forecast_type = "reported_cases",
   ylab = "Viral copies (µ)",
+  tick_labels_date = "%b %d, %Y",
   title = "Projections for viral signal"
 )
 ```
@@ -53,21 +126,52 @@ short_term_plot(
 
 ## Current growth estimates
 
+
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
-growth_measures <- ww_forecast[[2]]
+
+growth_measures <- as.data.frame(
+  ww_forecast[["Growth summary"]],
+  stringsAsFactors = FALSE
+)
+
 colnames(growth_measures) <- c("measure", "estimate")
 
-growth_measures[2, "measure"] <- "Expected change in viral signal"
-growth_measures <- growth_measures[-1,]
+# Remove estimated infections if present
+growth_measures <- growth_measures %>%
+  filter(measure != "New infections per day")
 
-knitr::kable(growth_measures)
+# Adapt terminology to wastewater monitoring
+growth_measures$measure[
+  growth_measures$measure %in% c(
+    "Expected change in reports",
+    "Expected change in viral amount"
+  )
+] <- "Expected change in viral signal"
+
+knitr::kable(
+  growth_measures,
+  col.names = c("Measure", "Estimate"),
+  row.names = FALSE
+)
+
 ```
+
+*Growth estimates are model-based and subject to uncertainty.
+When the credible interval for the growth rate includes zero,
+the direction of change remains uncertain and the corresponding
+doubling/halving time interval should be interpreted with caution.*
 
 ---
 
-## Historic WW Projections
+<!--
+Historical projections temporarily disabled.
+To restore this section, remove the HTML comments
+and set eval=TRUE and include=TRUE in the R chunks.
 
-```{r, echo=FALSE, warning=FALSE, message=FALSE}
+## Historic WW Projections
+-->
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE, eval=FALSE, include=FALSE}
 signal_col <- "rgb(226, 127, 88)"
 proj_col <- "rgb(0, 128, 128)"
 proj_shade <- "rgba(0, 128, 128, 0.2)"
@@ -78,57 +182,65 @@ ww_obs_call <- list(type = "observed_data", y_column = "N1_N2_avg_clean", name =
 reworked_figure(xaxis = "date", yaxis = list(ww_proj_call, ww_obs_call), error_bands = TRUE, error_data = c("upper_90", "lower_90"), error_col = proj_shade, titles = c(y = "Viral copies (µ)", x = "Date", title = paste(paste("WW projections vs observed signal", first(ww_data[[1]][["date"]])), paste("to", last(ww_data[[1]][["date"]])))), data = ww_data[[1]], ticks = FALSE)
 ```
 
----
+<!-- --- -->
 
-```{r, echo=FALSE, warning=FALSE, message=FALSE}
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE, eval=FALSE, include=FALSE}
 reworked_figure(xaxis = "date", yaxis = list(ww_proj_call, ww_obs_call), error_bands = TRUE, error_data = c("upper_90", "lower_90"), error_col = proj_shade, titles = c(y = "Viral copies (µ)", x = "Date", title = paste(paste("WW projections vs observed signal", first(ww_data[[2]][["date"]])), paste("to", last(ww_data[[2]][["date"]])))), data = ww_data[[2]], ticks = FALSE)
 ```
 
----
+<!-- --- -->
 
-```{r, echo=FALSE, warning=FALSE, message=FALSE}
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE, eval=FALSE, include=FALSE}
 reworked_figure(xaxis = "date", yaxis = list(ww_proj_call, ww_obs_call), error_bands = TRUE, error_data = c("upper_90", "lower_90"), error_col = proj_shade, titles = c(y = "Viral copies (µ)", x = "Date", title = paste(paste("WW projections vs observed signal", first(ww_data[[3]][["date"]])), paste("to", last(ww_data[[3]][["date"]])))), data = ww_data[[3]], ticks = FALSE)
 ```
 
----
+<!-- --- -->
 
-```{r, echo=FALSE, warning=FALSE, message=FALSE}
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE, eval=FALSE, include=FALSE}
 reworked_figure(xaxis = "date", yaxis = list(ww_proj_call, ww_obs_call), error_bands = TRUE, error_data = c("upper_90", "lower_90"), error_col = proj_shade, titles = c(y = "Viral copies (µ)", x = "Date", title = paste(paste("WW projections vs observed signal", first(ww_data[[4]][["date"]])), paste("to", last(ww_data[[4]][["date"]])))), data = ww_data[[4]], ticks = FALSE)
 ```
 
----
+<!-- --- -->
 
-```{r, echo=FALSE, warning=FALSE, message=FALSE}
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE, eval=FALSE, include=FALSE}
 reworked_figure(xaxis = "date", yaxis = list(ww_proj_call, ww_obs_call), error_bands = TRUE, error_data = c("upper_90", "lower_90"), error_col = proj_shade, titles = c(y = "Viral copies (µ)", x = "Date", title = paste(paste("WW projections vs observed signal", first(ww_data[[5]][["date"]])), paste("to", last(ww_data[[5]][["date"]])))), data = ww_data[[5]], ticks = FALSE)
 ```
 
----
+<!-- --- -->
 
-```{r, echo=FALSE, warning=FALSE, message=FALSE}
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE, eval=FALSE, include=FALSE}
 reworked_figure(xaxis = "date", yaxis = list(ww_proj_call, ww_obs_call), error_bands = TRUE, error_data = c("upper_90", "lower_90"), error_col = proj_shade, titles = c(y = "Viral copies (µ)", x = "Date", title = paste(paste("WW projections vs observed signal", first(ww_data[[6]][["date"]])), paste("to", last(ww_data[[6]][["date"]])))), data = ww_data[[6]], ticks = FALSE)
 ```
 
----
+<!-- --- -->
 
-```{r, echo=FALSE, warning=FALSE, message=FALSE}
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE, eval=FALSE, include=FALSE}
 reworked_figure(xaxis = "date", yaxis = list(ww_proj_call, ww_obs_call), error_bands = TRUE, error_data = c("upper_90", "lower_90"), error_col = proj_shade, titles = c(y = "Viral copies (µ)", x = "Date", title = paste(paste("WW projections vs observed signal", first(ww_data[[7]][["date"]])), paste("to", last(ww_data[[7]][["date"]])))), data = ww_data[[7]], ticks = FALSE)
 ```
 
----
+<!-- --- -->
 
-```{r, echo=FALSE, warning=FALSE, message=FALSE}
+```{r, echo=FALSE, warning=FALSE, message=FALSE, eval=FALSE, include=FALSE}
 reworked_figure(xaxis = "date", yaxis = list(ww_proj_call, ww_obs_call), error_bands = TRUE, error_data = c("upper_90", "lower_90"), error_col = proj_shade, titles = c(y = "Viral copies (µ)", x = "Date", title = paste(paste("WW projections vs observed signal", first(ww_data[[8]][["date"]])), paste("to", last(ww_data[[8]][["date"]])))), data = ww_data[[8]], ticks = FALSE)
 ```
 
----
+<!-- --- -->
 
-```{r, echo=FALSE, warning=FALSE, message=FALSE}
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE, eval=FALSE, include=FALSE}
 reworked_figure(xaxis = "date", yaxis = list(ww_proj_call, ww_obs_call), error_bands = TRUE, error_data = c("upper_90", "lower_90"), error_col = proj_shade, titles = c(y = "Viral copies (µ)", x = "Date", title = paste(paste("WW projections vs observed signal", first(ww_data[[9]][["date"]])), paste("to", last(ww_data[[9]][["date"]])))), data = ww_data[[9]], ticks = FALSE)
 ```
 
----
+<!-- --- -->
 
-```{r, echo=FALSE, warning=FALSE, message=FALSE}
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE, eval=FALSE, include=FALSE}
 reworked_figure(xaxis = "date", yaxis = list(ww_proj_call, ww_obs_call), error_bands = TRUE, error_data = c("upper_90", "lower_90"), error_col = proj_shade, titles = c(y = "Viral copies (µ)", x = "Date", title = paste(paste("WW projections vs observed signal", first(ww_data[[10]][["date"]])), paste("to", last(ww_data[[10]][["date"]])))), data = ww_data[[10]], ticks = FALSE)
 ```
 

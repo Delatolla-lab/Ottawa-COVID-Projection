@@ -1,29 +1,36 @@
-# This is a workflow to automate the deployment of 613covid.ca
+
+# This workflow automates the deployment of 613covid.ca.
 
 name: Website-update
 
-# Runs when there's push to master
-on: 
+# Runs after updates are pushed to master,
+# or when manually triggered.
+on:
   push:
-    branches: master
+    branches:
+      - master
   workflow_dispatch:
-  schedule:
-    - cron: '30 19 * * *'
+
+permissions:
+  contents: write
+  
+concurrency:
+  group: website-update-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   blogdown:
     name: Render-Blog
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4 # Updated to v4
+      - uses: actions/checkout@v4
 
       - uses: r-lib/actions/setup-r@v2
         with:
           r-version: '4.5.3'
           use-public-rspm: true
 
-      # Consolidated system dependencies.
-      # Added libtbb-dev for rstan/covidseir and changed libtiff5-dev to libtiff-dev.
       - name: Install system dependencies
         run: |
           sudo apt-get update
@@ -45,10 +52,35 @@ jobs:
           cache-version: 1
         env:
           GITHUB_PAT: ${{ secrets.GITHUB_PAT }}
+
       - uses: r-lib/actions/setup-pandoc@v2
 
-      - name: Install hugo
-        run: Rscript -e 'blogdown::install_hugo(version = "0.160.1")'
+      - name: Install Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.160.1'
+          extended: true
+
+      - name: Verify Hugo installation
+        run: |
+          which hugo
+          hugo version
+          Rscript -e 'print(Sys.which("hugo")); print(blogdown::find_hugo())'
+
+      - name: Download variant sheet for testing
+        if: github.ref != 'refs/heads/master'
+        run: |
+          curl --fail --location --retry 5 --retry-delay 10 \
+            "https://docs.google.com/spreadsheets/d/1jUAWx9_r7CLhh5vtRNNjCRDMX4nEKEx5gvXM_tpsxhE/export?gid=0&format=xlsx" \
+            --output "Data/variant_sheet.xlsx" --create-dirs
+
+      - name: Prepare data for testing
+        if: github.ref != 'refs/heads/master'
+        run: Rscript R/dataset_creation.R
+
+      - name: Generate wastewater projections for testing
+        if: github.ref != 'refs/heads/master'
+        run: Rscript R/short_term_ww_projections.R
 
       - name: Render website
         run: |
@@ -60,15 +92,36 @@ jobs:
           if [ -d "'docs'" ] && [ ! -e docs ]; then
             mv "'docs'" docs
           fi
+
+      - name: Verify website output
+        run: |
           test -f docs/index.html
           test -f docs/wastewater/index.html
           test -f docs/CNAME
+
+          test -f docs/ww-historic-performance/index.html
+          test -f docs/ww-projection-methodology/index.html
+
+          test -f docs/fr/index.html
+          test -f docs/fr/wastewater/index.html
+          test -f docs/fr/ww-historic-performance/index.html
+          test -f docs/fr/ww-projection-methodology/index.html
+
+          echo "All required website pages are available."
           ls -la docs
 
+      - name: Upload test website
+        if: github.ref != 'refs/heads/master'
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-test
+          path: docs/
+          retention-days: 7
+
       - name: Deploy
+        if: github.ref == 'refs/heads/master'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./docs
           cname: 613covid.ca
-

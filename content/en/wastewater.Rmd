@@ -1,5 +1,5 @@
 ---
-title: "Ottawa COVID-19 wastewater surveillance"
+title: "Ottawa Respiratory Virus Wastewater Surveillance"
 output: html_document
 params:
   lang: "en"
@@ -156,13 +156,13 @@ change_new_cases_10_day_call <- list(type = "observed_data", y_column = "change_
 
 change_new_cases_7_day_call <- list(type = "observed_data", y_column = "change_new_cases_7_day", name = "Percent change in \nnew case rolling \navg over 7 days", short_name = "7 day % change", color = case_col, yaxis = "y2", opacity = 0.15)
 
-daily_infa_signal <- list(type = "observed_data", y_column = "InfA", name = "Daily Influenza A viral signal", short_name = "Daily signal", color = rolling_avg_col, yaxis = "y2", opacity = 0.50)
+daily_infa_signal <- list(type = "observed_data", y_column = "InfA", name = "Measured influenza A viral signal", short_name = "Measured signal", color = rolling_avg_col, yaxis = "y2", opacity = 0.50)
 
-daily_rsv_signal <- list(type = "observed_data", y_column = "RSV", name = "Daily RSV viral signal", short_name = "Daily signal", color = rolling_avg_col, yaxis = "y2", opacity = 0.50)
+daily_rsv_signal <- list(type = "observed_data", y_column = "RSV", name = "Measured RSV viral signal", short_name = "Measured signal", color = rolling_avg_col, yaxis = "y2", opacity = 0.50)
 
-daily_viral_signal_call <- list(type = "observed_data", y_column = "N1_N2_avg_clean", name = "Daily viral signal", short_name = "Daily signal", color = rolling_avg_col, yaxis = "y2", opacity = 0.50)
+daily_viral_signal_call <- list(type = "observed_data", y_column = "N1_N2_avg_clean", name = "Measured viral signal", short_name = "Measured signal", color = rolling_avg_col, yaxis = "y2", opacity = 0.50)
 
-daily_viral_signal_call_omit <- list(type = "observed_data", y_column = "N1_N2_avg_omit", name = "Omitted viral signal", short_name = "Daily signal", color = case_col, yaxis = "y2", opacity = 0.50)
+daily_viral_signal_call_omit <- list(type = "observed_data", y_column = "N1_N2_avg_omit", name = "Omitted viral signal", short_name = "Measured signal", color = case_col, yaxis = "y2", opacity = 0.50)
 
 var_call <- list(type = "signal_data", y_column = "propB117", name = "% B.1.1.7 RNA", color = case_col)
 
@@ -184,9 +184,33 @@ time <- .POSIXct(Sys.time(), "America/New_York")
 wwintro<- insert_translation(localization_data, lang, "WWIntro", c(format(time, '%d %B, %Y, %X')))
 end_transition_out <- insert_translation(localization_data, lang, "end_transition_out", c(format(time, '%d %B, %Y, %X')))
 curr_day <- as.Date(time)
-collect_date <- as.Date(last(ww_covid_waste$date))
-wwcollectdate<- insert_translation(localization_data, lang, "WWCollectDate", c(format(collect_date, '%d %B, %Y')))
-wwanalysesdate<- insert_translation(localization_data, lang, "WWAnalysesDate", c(format(curr_day, '%d %B, %Y')))
+collect_date <- max(
+  as.Date(ott_observed_waste$sampleDate),
+  na.rm = TRUE
+)
+
+wwcollectdate <- insert_translation(
+  localization_data,
+  lang,
+  "WWCollectDate",
+  format(collect_date, "%d %B, %Y")
+)
+
+report_dates <- as.Date(waste_clean$reportDate)
+
+wwanalysesdate <- insert_translation(
+  localization_data,
+  lang,
+  "WWAnalysesDate",
+  if (any(!is.na(report_dates))) {
+    format(
+      max(report_dates, na.rm = TRUE),
+      "%d %B, %Y"
+    )
+  } else {
+    "Unavailable"
+  }
+)
 ```
 
 `r end_transition_out`
@@ -197,11 +221,15 @@ wwanalysesdate<- insert_translation(localization_data, lang, "WWAnalysesDate", c
 
 `r wwanalysesdate`
 
-The website is updated on Wednesdays at approximately 5 p.m. Updates can be delayed if measurements do not pass quality assurance and quality control checks.
+Wastewater samples are collected over a 24-hour period, seven days a week. The surveillance results presented on this website are based on samples collected on Wednesdays, Fridays and Sundays and include SARS-CoV-2, influenza A and respiratory syncytial virus (RSV).
+
+Laboratory results are generally available on Tuesdays. The website automatically checks for new surveillance data on Monday, Tuesday and Wednesday evenings (Ottawa local time). Updates may be delayed if measurements do not meet quality assurance and quality control criteria.
+
+The plots below present individual wastewater measurements and their 7-day rolling arithmetic means. Rolling means are calculated using available valid measurements within the preceding seven calendar days, including the reference sampling date. At least two valid measurements are required. Reported zero values are retained, while missing measurements are excluded without interpolation.
+
+See the [Methods](/model/#wastewater) page for further information on data processing and interpretation.
 
 For mobile users, dragging the plot while in landscape mode will allow you to view current data. Using the display options at the top allows you to modify the view by zooming in and out of the plot.
-
-Data last reported `r as.character(tail(waste_clean$reportDate, n=1))`. Click [here](/model/#wastewater) for more details on wastewater data reporting.
 
 <div class="cta-hero-card">
 <div class="cta-hero-card-header">
@@ -236,10 +264,10 @@ n1_n2_7_day_call_p1 <- list(type = "avg_data", y_column = "N1_N2_7_day_p1", name
 
 n1_n2_7_day_call_p2 <- list(type = "avg_data", y_column = "N1_N2_7_day_p2", name = "7-day rolling mean viral signal", short_name = "7-day", color = rolling_avg_col, yaxis = "y2", width = 4, showlegend = TRUE)
 
-p <- reworked_figure(xaxis = "date", yaxis = list(daily_viral_signal_call, daily_viral_signal_call_omit, n1_n2_7_day_call_p1, n1_n2_7_day_call_p2), titles = c(y = "Normalized viral copies*", y2 = "", x = "Date", title = "<b>COVID-19 wastewater viral signal, Ottawa</b>"), data = new_ott_covid_waste, date_constraint = TRUE, ticks = FALSE, constraint_val = 40, ticklabels = "%b %d")
+p <- reworked_figure(xaxis = "date", yaxis = list(daily_viral_signal_call, daily_viral_signal_call_omit, n1_n2_7_day_call_p1, n1_n2_7_day_call_p2), titles = c(y = "Normalized viral copies*", y2 = "", x = "Date", title = "<b>COVID-19 wastewater viral signal, Ottawa</b>"), data = new_ott_covid_waste, date_constraint = TRUE, ticks = FALSE, constraint_val = 40, ticklabels = "%b %d, %y")
 
 recent_covid <- new_ott_covid_waste %>% 
-  filter(date >= max(date, na.rm = TRUE) - 40)
+  filter(date >= (max(date, na.rm = TRUE) %m-% months(6)))
 max_val <- max(c(recent_covid$N1_N2_avg_clean, recent_covid$N1_N2_avg_omit, recent_covid$N1_N2_7_day), na.rm = TRUE)
 y_upper <- ifelse(is.finite(max_val) && max_val > 0, max_val * 1.15, 0.0001)
 
@@ -259,7 +287,8 @@ p
 
 Preliminary projections forecasting viral signal are shown below. Projections forecast normalized viral copies per copy based on observed signal data. Caution is encouraged when interpreting results. Methods have not been peer-reviewed, and validation is ongoing. -->
 
-```{r, echo=FALSE, warning=FALSE, message=FALSE}
+
+```{r, eval=FALSE, include=FALSE}
 source("../../R/epinow_functions.R")
 load("../../Data/short_term_ww_proj.RData")
 
@@ -279,17 +308,19 @@ ww_normalized <- ww_clean %>%
 #  obs_column = "N1_N2_avg_clean",
 #  forecast_type = "reported_cases",
 #  ylab = "Normalized viral copies* (µ)",
-#  title = "<b>Projections for COVID-19 wastewater viral signal, Ottawa</b>",
+#  title = "<b>SARS-CoV-2 wastewater viral signal, Ottawa</b>",
 #  tick_period = "1 month",
 #  tick_labels_date = "%b %y",
 #  annotation_text = "*Shaded area represents the 75% credible region",
 #  interval_num = 178
 #)
+
 ```
 
-## Current growth estimates for the amount of virus in wastewater
+<!-- ## Current growth estimates for the amount of virus in wastewater -->
 
-```{r, echo=FALSE, warning=FALSE, message=FALSE}
+
+```{r, eval=FALSE, include=FALSE}
 growth_measures <- ww_forecast[[2]]
 colnames(growth_measures) <- c("measure", "estimate")
 
@@ -298,7 +329,7 @@ growth_measures <- growth_measures[-2,]
 
 knitr::kable(growth_measures)
 ```
-
+For current SARS-CoV-2 wastewater projections and growth estimates, visit the [Wastewater projections](/ww-historic-performance/) page.
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
 source("../../R/variant_df_prep.R")
 library(readxl)
@@ -368,21 +399,21 @@ sheet <- variant_sheet %>%
 ```
 ---
 
-### Overall viral signal
+### Viral signal quality control criteria
 
--   Standard curves R 2 ≥ 0.95.
+-   Standard curve R² ≥ 0.95.
 
 -   Primer efficiency between 90%-130%.
 
--   No template controls are negative.
+-   No-template controls (NTCs) are negative.
 
 ---
 
-### Influenza virus
+### Influenza A virus (IAV)
 
-Samples are screened for influenza A virus (IAV) once a week during the summer period (April to September). Samples are screened daily for IAV and influenza B virus (IBV) during the winter period (October to March). The website and plots are updated the day after processing.
+The influenza A virus (IAV) surveillance results presented below are based on wastewater samples collected on Wednesdays, Fridays and Sundays.
 
-The next plot illustrate the 7-day rolling mean in daily IAV wastewater viral signal. This number is the average of a week's daily readings.
+The plot below illustrates the measured influenza A wastewater viral signal and its 7-day rolling mean, providing an indication of changes in community viral circulation over time.
 
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
 # Create subset of data with only needed columns. Subset is needed so only valid columns are checked for NA, other columns would cause unnecessary trimming.
@@ -392,21 +423,67 @@ inf_data <- ww_covid_waste[,c( "date", "InfA", "InfA_7_day", "RSV", "RSV_7_day")
 inf_data <- na.trim(inf_data,sides="right")
 
 
-p <- reworked_figure(xaxis = "date", yaxis = list(daily_infa_signal, infa_7_day), titles = c(y = "Normalized Influenza A viral copies*", y2 = "", x = "Date", title = "<b>Influenza A wastewater viral signal, Ottawa</b>"), data = inf_data, date_constraint = TRUE, ticks = FALSE, constraint_val = 40, ticklabels = "%b %d")
+p <- reworked_figure(xaxis = "date", yaxis = list(daily_infa_signal, infa_7_day), titles = c(y = "Normalized Influenza A viral copies*", y2 = "", x = "Date", title = "<b>Influenza A wastewater viral signal, Ottawa</b>"), data = inf_data, date_constraint = TRUE, ticks = FALSE, constraint_val = 40, ticklabels = "%b %d, %y")
 
-p <- layout(p, yaxis = list(range = c(0, 0.0001350000), exponentformat="none", tickformat=".5f"))
+recent_infa <- inf_data %>%
+  filter(date >= (max(date, na.rm = TRUE) %m-% months(6)))
+
+max_val <- max(
+  c(recent_infa$InfA, recent_infa$InfA_7_day),
+  na.rm = TRUE
+)
+
+y_upper <- ifelse(
+  is.finite(max_val) && max_val > 0,
+  max_val * 1.15,
+  0.0001
+)
+
+p <- layout(
+  p,
+  yaxis = list(
+    range = c(0, y_upper),
+    exponentformat = "none",
+    tickformat = ".7f"
+  )
+)
+
 p
 ```
 
-### Respiratory Syncytial Virus Infection (RSV)
+### Respiratory syncytial virus (RSV)
 
-Samples are screened daily for respiratory syncytial virus (RSV) during the winter period (October to March). This test does not differentiate between RSV A and RSV B strains. The website and plots are updated the day after processing.
+Wastewater samples collected on Wednesdays, Fridays and Sundays are analyzed for respiratory syncytial virus (RSV). The assay does not differentiate between RSV A and RSV B.
 
-The next plots illustrate the 7-day rolling mean in daily RSV wastewater viral signal. This number is the average of a week's daily readings. RSV is not a reportable disease, meaning that it does not fall under the list of diseases of public health significance in Ontario as designated by the Minister of Health$^1$. Nevertheless, RSV has been identified as a disease that could benefit from wastewater-based surveillance given its contribution to seasonal emergency department visits and hospitalizations among young children and to outbreaks in healthcare institutions such as long-term care homes. Visit [Respiratory Virus Detections](https://www.canada.ca/en/public-health/services/surveillance/respiratory-virus-detections-canada.html) in Canada for more information on RSV surveillance.
+The plot below illustrates the measured RSV wastewater viral signal and its 7-day rolling mean. Wastewater surveillance provides complementary information on community RSV circulation and may support the early identification of seasonal increases in viral activity.
+
+Visit [Respiratory Virus Detections in Canada](https://www.canada.ca/en/public-health/services/surveillance/respiratory-virus-detections-canada.html) for more information on RSV surveillance.
 
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
-p <- reworked_figure(xaxis = "date", yaxis = list(daily_rsv_signal, rsv_7_day), titles = c(y = "Normalized RSV viral copies*", y2 = "", x = "Date", title = "<b>RSV wastewater viral signal, Ottawa</b>"), data = inf_data, date_constraint = TRUE, ticks = FALSE, constraint_val = 40, ticklabels = "%b %d")
-p <- layout(p, yaxis = list(range = c(0, 0.0008500), exponentformat="none", tickformat=".5f"))
+p <- reworked_figure(xaxis = "date", yaxis = list(daily_rsv_signal, rsv_7_day), titles = c(y = "Normalized RSV viral copies*", y2 = "", x = "Date", title = "<b>RSV wastewater viral signal, Ottawa</b>"), data = inf_data, date_constraint = TRUE, ticks = FALSE, constraint_val = 40, ticklabels = "%b %d, %y")
+recent_rsv <- inf_data %>%
+  filter(date >= (max(date, na.rm = TRUE) %m-% months(6)))
+
+max_val <- max(
+  c(recent_rsv$RSV, recent_rsv$RSV_7_day),
+  na.rm = TRUE
+)
+
+y_upper <- ifelse(
+  is.finite(max_val) && max_val > 0,
+  max_val * 1.15,
+  0.0001
+)
+
+p <- layout(
+  p,
+  yaxis = list(
+    range = c(0, y_upper),
+    exponentformat = "none",
+    tickformat = ".7f"
+  )
+)
+
 p
 ```
 
@@ -414,7 +491,11 @@ p
 
 ## Interpretation cautions
 
-The accuracy and reliability of SARS-CoV-2, influenza and RSV wastewater testing is improving as scientists understand the role of factors such as differences in sewage systems and laboratory protocols. Nonetheless, we recommend caution when interpreting daily or less then 3-day variation in the viral signal while evaluation of the methodology in public health surveillance is ongoing. Research is underway to arrive at a more precise estimate of sensitivity. For influenza and RSV, the level of detection is currently unknown as less than a year's worth of data has been collected, but evaluation is ongoing. Thus, direct comparisons between wastewater signal levels for the 3 viruses is not recommended at this time. COVID-19, influenza and RSV wastewater signal is helpful when interpreted alongside other surveillance measures, taking into consideration the strengths and limitations of each measure. It is most promising as an early indicator$^2$ of community viral activity and illness and may serve as a warning in advance of increased care-seeking, outbreaks and hospitalizations.
+Wastewater surveillance provides complementary information on the circulation of respiratory viruses within the community. The interpretation of wastewater viral signals remains influenced by factors such as sampling frequency, wastewater characteristics, laboratory methods, viral shedding patterns and analytical variability.
+
+Short-term fluctuations in viral signals should be interpreted with caution. Rolling averages can help identify broader temporal trends. Direct comparisons of normalized viral signal magnitudes between different pathogens are not recommended because viral shedding characteristics and analytical recovery may differ.
+
+Wastewater surveillance results should be interpreted alongside other public health surveillance indicators, taking into consideration the strengths and limitations of each approach. Wastewater monitoring may provide an early indication of changes in community viral circulation before increases in healthcare visits, outbreaks or hospitalizations.
 
 Visit the Ottawa Public Health [Respiratory and Enteric Surveillance Report](https://www.ottawapublichealth.ca/en/reports-research-and-statistics/flu-report.aspx) for more information on Ottawa's public health surveillance of respiratory and enteric viruses.
 
@@ -434,12 +515,8 @@ You can learn more about wastewater epidemiology and its role in COVID-19 survei
 
 ## Definitions
 
-\* A 7-day average is generated by averaging the levels from a given day with the six previous days. The average is termed "rolling" as it changes each day.
+**7-day rolling mean:** The arithmetic mean of available valid wastewater measurements collected within a seven-calendar-day window, including the reference sampling date and the six preceding days. At least two valid measurements are required. Missing measurements are excluded, while reported zero values are retained.
 
-\* For new cases, the reported date is the day the test result is reported by the laboratory. Episode date is the approximate date of COVID-19 infection estimated from information available: the date of symptom onset, test date, or the reported date.
+**Normalized viral copies (*):** One of the challenges in wastewater epidemiology is accounting for variations in the dilution of human fecal material in wastewater, particularly due to rainfall and snowmelt. To account for this variability, viral measurements are normalized using a fecal biomarker, pepper mild mottle virus (PMMoV). The normalized viral signal represents the number of target viral copies per copy of PMMoV. See the [Methods](/model/) page for more information.
 
-\* Percent positivity refers to the percentage of individuals tested for either COVID-19 infection or influenza A infection in a given day that test positive.
-
-\* A central question in wastewater epidemiology is determining the proportion of the wastewater that is actually from humans and the proportion that is rain water, snow melt etc. To address this issue, viral copy data is thus normalized using a seasonally stable fecal biomarker; pepper mild mottle virus (PMMoV). See [methods](/model/) for more details.
-
-\^ Percent change in 7-day average is calculated by comparing the 7-day average (previous day 1 to 7) with a lagged 7-day average (days 8 to 14).
+**Percentage change in the 7-day rolling mean:** The percentage change between the mean of the most recent seven-calendar-day window and that of the immediately preceding seven-calendar-day window. At least two valid measurements are required in each window. Percentage change is not calculated when the mean of the preceding window is zero.
