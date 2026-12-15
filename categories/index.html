@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-us">
+<html lang="en-ca">
 
 <head>
     <meta charset="utf-8">
@@ -7,8 +7,8 @@
 <meta name="generator" content="Hugo 0.160.1">
 
 
-<title>Categories - Ottawa COVID19</title>
-<meta property="og:title" content="Categories - Ottawa COVID19">
+<title>Categories - Ottawa Respiratory Viruses</title>
+<meta property="og:title" content="Categories - Ottawa Respiratory Viruses">
 
 
 
@@ -23,13 +23,13 @@
 
   gtag('config', 'UA-162991337-1');
 </script>
-<script src="/js/app.js?v=1797237720"></script>
+<script src="/js/app.js?v=1797297381"></script>
 <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
   integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"
   integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="/css/app.css?v=1797237720" />
+<link rel="stylesheet" href="/css/app.css?v=1797297381" />
 
 
 <link href='https://613covid.ca/favicon.png' rel='icon' type='image/x-icon' />
@@ -42,7 +42,7 @@
 
 
 
-<link href="/categories/index.xml" rel="alternate" type="application/rss+xml" title="Ottawa COVID19" />
+<link href="/categories/index.xml" rel="alternate" type="application/rss+xml" title="Ottawa Respiratory Viruses" />
 
 
 
@@ -55,12 +55,12 @@
 <body>
     <div class="wrapper">
         <nav class="navbar fixed-top navbar-expand-lg navbar-blue navbar-dark">
-    <a class="navbar-brand" href="#">
+    <a class="navbar-brand" href="/">
         <img src="/images/logo.svg"
         style="width:40px;">
-        <span>Ottawa COVID-19</span>
+        <span>Ottawa Respiratory Viruses</span>
     </a>
-
+    
     <div class="d-flex align-items-center ml-auto">
         <div class="d-inline-block d-lg-none mr-2">
             
@@ -78,9 +78,29 @@
         <ul class="navbar-nav ml-auto">
             
                 
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wastewater/"> Wastewater</a>
-                    </li>
+                <li class="nav-item dropdown">
+                    <a 
+                        class="nav-link dropdown-toggle" id="navbarDropdownMenuLink" href="#" role="button"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Wastewater monitoring results
+                    </a>
+                    <div 
+                        class="dropdown-menu navbar-dropdown" aria-labelledby="navbarDropdownMenuLink" id="viz-dropdown">
+                    
+                        <a 
+                            class="dropdown-item" 
+                            href="/wastewater/">
+                            Wastewater visualization
+                        </a>
+                    
+                        <a 
+                            class="dropdown-item" 
+                            href="/ww-historic-performance/">
+                            Wastewater projections
+                        </a>
+                    
+                    </div>
+                </li>
                 
             
                 
@@ -96,7 +116,13 @@
                         <a 
                             class="dropdown-item" 
                             href="/model/#wastewater">
-                             Wastewater surveillance
+                            Wastewater surveillance
+                        </a>
+                    
+                        <a 
+                            class="dropdown-item" 
+                            href="/ww-projection-methodology/">
+                            Wastewater surveillance projection
                         </a>
                     
                     </div>
@@ -143,7 +169,7 @@
                     <a 
                         class="dropdown-item" 
                         href="/fr/categories/">
-                        French
+                        Français
                     </a>
                     
                 

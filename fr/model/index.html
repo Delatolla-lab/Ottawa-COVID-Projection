@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr-ca">
 
 <head>
     <meta charset="utf-8">
@@ -7,8 +7,8 @@
 <meta name="generator" content="Hugo 0.160.1">
 
 
-<title>Methods - Ottawa COVID19</title>
-<meta property="og:title" content="Methods - Ottawa COVID19">
+<title>Méthodes - Virus respiratoires à Ottawa</title>
+<meta property="og:title" content="Méthodes - Virus respiratoires à Ottawa">
 
 
 
@@ -23,13 +23,13 @@
 
   gtag('config', 'UA-162991337-1');
 </script>
-<script src="/js/app.js?v=1797237720"></script>
+<script src="/js/app.js?v=1797297381"></script>
 <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
   integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"
   integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="/css/app.css?v=1797237720" />
+<link rel="stylesheet" href="/css/app.css?v=1797297381" />
 
 
 <link href='https://613covid.ca/favicon.png' rel='icon' type='image/x-icon' />
@@ -53,12 +53,12 @@
 <body>
     <div class="wrapper">
         <nav class="navbar fixed-top navbar-expand-lg navbar-blue navbar-dark">
-    <a class="navbar-brand" href="#">
+    <a class="navbar-brand" href="/fr/">
         <img src="/images/logo.svg"
         style="width:40px;">
-        <span>Ottawa COVID-19</span>
+        <span>Virus respiratoires à Ottawa</span>
     </a>
-
+    
     <div class="d-flex align-items-center ml-auto">
         <div class="d-inline-block d-lg-none mr-2">
             
@@ -76,9 +76,29 @@
         <ul class="navbar-nav ml-auto">
             
                 
-                    <li class="nav-item">
-                        <a class="nav-link" href="/fr/wastewater/"> Wastewater</a>
-                    </li>
+                <li class="nav-item dropdown">
+                    <a 
+                        class="nav-link dropdown-toggle" id="navbarDropdownMenuLink" href="#" role="button"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Résultats de surveillance des eaux usées
+                    </a>
+                    <div 
+                        class="dropdown-menu navbar-dropdown" aria-labelledby="navbarDropdownMenuLink" id="viz-dropdown">
+                    
+                        <a 
+                            class="dropdown-item" 
+                            href="/fr/wastewater/">
+                            Visualisation des données d&#39;eaux usées
+                        </a>
+                    
+                        <a 
+                            class="dropdown-item" 
+                            href="/fr/ww-historic-performance/">
+                            Projections des signaux viraux
+                        </a>
+                    
+                    </div>
+                </li>
                 
             
                 
@@ -94,7 +114,13 @@
                         <a 
                             class="dropdown-item" 
                             href="/fr/model/#wastewater">
-                             Wastewater surveillance
+                            Surveillance des eaux usées
+                        </a>
+                    
+                        <a 
+                            class="dropdown-item" 
+                            href="/fr/ww-projection-methodology/">
+                            Méthodologie des projections des eaux usées
                         </a>
                     
                     </div>
@@ -109,7 +135,7 @@
             
                 
                     <li class="nav-item">
-                        <a class="nav-link" href="/fr/change-log/">Changelog</a>
+                        <a class="nav-link" href="/fr/change-log/">Historique des modifications</a>
                     </li>
                 
             
@@ -157,7 +183,7 @@
   <article class="article">
     
 
-    <h1 class="article-title">Methods</h1>
+    <h1 class="article-title">Méthodes</h1>
 
     
 
@@ -165,13 +191,32 @@
       
 
 
-<p>Described below is a brief description of methods, data and model parameters used at 613covid.ca. More detailed information can be found in the accompanying references.</p>
+<p>Cette page présente un aperçu des méthodes, des données et des paramètres des modèles utilisés sur le site 613covid.ca. Des informations plus détaillées sont disponibles dans les références associées.</p>
 <div id="wastewater" class="section level2">
-<h2>Wastewater COVID-19 surveillance</h2>
-<p>Ottawa’s wastewater data is available <a href="https://github.com/Big-Life-Lab/PHESD">here</a>. Wastewater test results for other Canadian cities can be found here <a href="https://nccid.ca/wastewater-surveillance-for-covid-19/">here</a>.</p>
-<p>See <a href="https://www.ottawapublichealth.ca/en/reports-research-and-statistics/Wastewater_COVID-19_Surveillance.aspx">Ottawa Public Health website</a> for an overview of the wastewater surveillance program and its role in COVID-19 surveillance. Detail laboratory methods are published <a href="https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3">here</a>. The surveillance program is under development. Results and interpretation are publicly-presented for discussion.</p>
-<p>Wastewater samples are from the Robert O. Pickard Environmental Centre (ROPEC) which collects and treats wastewater from ~91.6% of Ottawa’s population. Samples for COVID-19 surveillance are collected hourly for a period of 24 hours, five days a week from sludge (directly from the primary clarifiers). The assay method has been validated in a national cross-laboratory study. Two viral regions of SARS-CoV-2 (N1 and N2) are assayed and standardized using the viral levels of Pepper Mild Mottle Virus (PMMoV). The reported measure is the sample mean of N1 + N2 copies per copy of PMMoV. A <a href="https://www.sciencedirect.com/science/article/pii/S0043135420310952?dgcid=author">peer-reviewed study</a> describes the methods in more detail. The pre-print is published <a href="https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3">here</a>.</p>
-<p>A note about data reporting: Data is typically uploaded to the website less than 24 hours after the sample is collected from the wastewater treatment plant. The samples are collected for a period of 24 hours. So samples uploaded to the website are dated 48 hours prior to the upload date. Samples collected on Fridays, Saturdays and Sundays will be reported the following week on Tuesdays. If data generated does not pass quality control (this is not a rare occurrence and reflects both the nature of the technology and the rigorous standards applied to achieve reliable measurements), data reporting may be delayed further.</p>
+<h2>Surveillance des virus respiratoires dans les eaux usées</h2>
+<p>Les données de surveillance des eaux usées d’Ottawa sont disponibles <a href="https://github.com/Big-Life-Lab/PHESD">ici</a>. Les résultats de surveillance des eaux usées d’autres villes canadiennes sont également disponibles <a href="https://nccid.ca/wastewater-surveillance-for-covid-19/">ici</a>.</p>
+<p>Consultez le <a href="https://www.ottawapublichealth.ca/en/reports-research-and-statistics/Wastewater_COVID-19_Surveillance.aspx">site Web de Santé publique Ottawa</a> pour obtenir un aperçu du programme de surveillance des eaux usées et de son rôle dans la surveillance en santé publique. Les méthodes analytiques de laboratoire sont décrites en détail <a href="https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3">ici</a>. Le programme de surveillance des eaux usées assure un suivi continu de la circulation virale au sein de la communauté. Les résultats et leur interprétation sont rendus publics afin de soutenir la surveillance en santé publique et de favoriser l’accès à l’information.</p>
+<div id="collecte-des-échantillons-et-analyses-en-laboratoire" class="section level3">
+<h3>Collecte des échantillons et analyses en laboratoire</h3>
+<p>Les échantillons d’eaux usées proviennent du Centre environnemental Robert-O.-Pickard (ROPEC), qui collecte et traite les eaux usées d’environ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10245285/">91,6 % de la population d’Ottawa</a>. Des échantillons composites de boues primaires sont collectés sur une période de 24 heures, sept jours sur sept, directement dans les décanteurs primaires.</p>
+<p>Les échantillons collectés les mercredis, vendredis et dimanches sont actuellement sélectionnés pour les analyses en laboratoire du SARS-CoV-2, du virus de la grippe A (IAV) et du virus respiratoire syncytial (VRS).</p>
+<p>La méthode analytique utilisée pour le SARS-CoV-2 a été validée dans le cadre d’une étude interlaboratoires à l’échelle nationale. Deux régions du génome du SARS-CoV-2 (N1 et N2) sont quantifiées, puis normalisées à partir des concentrations du virus de la marbrure légère du piment (Pepper Mild Mottle Virus, PMMoV). La mesure rapportée pour le SARS-CoV-2 correspond à la moyenne du nombre de copies des cibles N1 et N2, rapportée au nombre de copies du PMMoV. Les signaux viraux de la grippe A et du VRS sont également rapportés au PMMoV.</p>
+<p>Une <a href="https://www.sciencedirect.com/science/article/pii/S0043135420310952?dgcid=author">étude évaluée par les pairs</a> décrit plus en détail les méthodes analytiques utilisées pour le SARS-CoV-2. La version prépublication est disponible <a href="https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3">ici</a>.</p>
+</div>
+<div id="traitement-et-visualisation-des-données" class="section level3">
+<h3>Traitement et visualisation des données</h3>
+<p>Les mesures effectuées dans les eaux usées sont organisées chronologiquement selon leur date de prélèvement. Les mesures manquantes et les échantillons non analysés sont considérés comme des données manquantes plutôt que comme des valeurs nulles. Les valeurs égales à zéro rapportées dans la base de données sont conservées dans les calculs. Les mesures du SARS-CoV-2 signalées dans la base de données source pour des raisons de contrôle qualité sont exclues du calcul des tendances.</p>
+<p>Afin de faciliter l’interprétation des tendances temporelles, des moyennes mobiles arithmétiques non centrées sont calculées à partir de fenêtres exprimées en jours calendaires plutôt qu’à partir d’un nombre fixe d’observations consécutives. Chaque fenêtre comprend la date de prélèvement de référence ainsi que les jours calendaires précédents compris dans la période considérée.</p>
+<p>Les moyennes mobiles sont calculées à partir de l’ensemble des mesures valides disponibles dans chaque fenêtre. Un minimum de deux mesures valides est requis pour les moyennes mobiles sur 5 et 7 jours, tandis qu’un minimum de trois mesures valides est requis pour les moyennes mobiles sur 10 jours. Lorsque ces critères ne sont pas satisfaits, la moyenne mobile est considérée comme une donnée manquante.</p>
+<p>Cette approche tient compte des changements historiques de la fréquence des analyses en laboratoire et garantit que les moyennes mobiles représentent des périodes de durée constante sur l’ensemble des données de surveillance. Les mesures manquantes ne sont ni interpolées ni remplacées par des valeurs égales à zéro.</p>
+<p>Lorsque les variations en pourcentage des signaux viraux dans les eaux usées sont calculées, la moyenne de la fenêtre calendaire la plus récente est comparée à celle de la fenêtre immédiatement précédente, de même durée et sans chevauchement. Aucune variation en pourcentage n’est calculée lorsque l’une des deux fenêtres contient un nombre insuffisant de mesures valides ou lorsque la moyenne de la fenêtre précédente est égale à zéro.</p>
+<p>Les moyennes mobiles sont destinées à faciliter la visualisation descriptive et l’interprétation des tendances observées dans les eaux usées. Les projections à court terme sont générées à partir des mesures individuelles non lissées, plutôt qu’à partir des moyennes mobiles. Des informations complémentaires sont disponibles sur la page consacrée à la <a href="/fr/ww-projection-methodology/">méthodologie des projections dans les eaux usées</a>.</p>
+</div>
+<div id="publication-des-données-et-actualisation-du-site-web" class="section level3">
+<h3>Publication des données et actualisation du site Web</h3>
+<p>Les échantillons d’eaux usées sont analysés chaque semaine, et les résultats sont généralement disponibles le mardi. Le site Web vérifie automatiquement la disponibilité de nouvelles données de surveillance les lundis, mardis et mercredis soir (heure locale d’Ottawa).</p>
+<p>Par conséquent, le délai entre le prélèvement des échantillons et la publication des données peut varier selon le jour de prélèvement. Des délais supplémentaires peuvent survenir lorsque les résultats analytiques ne satisfont pas aux critères de contrôle qualité, reflétant les normes rigoureuses appliquées pour garantir la fiabilité des mesures.</p>
+</div>
 </div>
 
     </div>

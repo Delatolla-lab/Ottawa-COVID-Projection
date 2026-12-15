@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-us">
+<html lang="en-ca">
 
 <head>
     <meta charset="utf-8">
@@ -7,8 +7,8 @@
 <meta name="generator" content="Hugo 0.160.1">
 
 
-<title>Methods - Ottawa COVID19</title>
-<meta property="og:title" content="Methods - Ottawa COVID19">
+<title>Methods - Ottawa Respiratory Viruses</title>
+<meta property="og:title" content="Methods - Ottawa Respiratory Viruses">
 
 
 
@@ -23,13 +23,13 @@
 
   gtag('config', 'UA-162991337-1');
 </script>
-<script src="/js/app.js?v=1797237720"></script>
+<script src="/js/app.js?v=1797297381"></script>
 <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
   integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"
   integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="/css/app.css?v=1797237720" />
+<link rel="stylesheet" href="/css/app.css?v=1797297381" />
 
 
 <link href='https://613covid.ca/favicon.png' rel='icon' type='image/x-icon' />
@@ -53,12 +53,12 @@
 <body>
     <div class="wrapper">
         <nav class="navbar fixed-top navbar-expand-lg navbar-blue navbar-dark">
-    <a class="navbar-brand" href="#">
+    <a class="navbar-brand" href="/">
         <img src="/images/logo.svg"
         style="width:40px;">
-        <span>Ottawa COVID-19</span>
+        <span>Ottawa Respiratory Viruses</span>
     </a>
-
+    
     <div class="d-flex align-items-center ml-auto">
         <div class="d-inline-block d-lg-none mr-2">
             
@@ -76,9 +76,29 @@
         <ul class="navbar-nav ml-auto">
             
                 
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wastewater/"> Wastewater</a>
-                    </li>
+                <li class="nav-item dropdown">
+                    <a 
+                        class="nav-link dropdown-toggle" id="navbarDropdownMenuLink" href="#" role="button"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Wastewater monitoring results
+                    </a>
+                    <div 
+                        class="dropdown-menu navbar-dropdown" aria-labelledby="navbarDropdownMenuLink" id="viz-dropdown">
+                    
+                        <a 
+                            class="dropdown-item" 
+                            href="/wastewater/">
+                            Wastewater visualization
+                        </a>
+                    
+                        <a 
+                            class="dropdown-item" 
+                            href="/ww-historic-performance/">
+                            Wastewater projections
+                        </a>
+                    
+                    </div>
+                </li>
                 
             
                 
@@ -94,7 +114,13 @@
                         <a 
                             class="dropdown-item" 
                             href="/model/#wastewater">
-                             Wastewater surveillance
+                            Wastewater surveillance
+                        </a>
+                    
+                        <a 
+                            class="dropdown-item" 
+                            href="/ww-projection-methodology/">
+                            Wastewater surveillance projection
                         </a>
                     
                     </div>
@@ -141,7 +167,7 @@
                     <a 
                         class="dropdown-item" 
                         href="/fr/model/">
-                        French
+                        Français
                     </a>
                     
                 
@@ -165,13 +191,32 @@
       
 
 
-<p>Described below is a brief description of methods, data and model parameters used at 613covid.ca. More detailed information can be found in the accompanying references.</p>
+<p>This page provides an overview of the methods, data and model parameters used at 613covid.ca. More detailed information can be found in the accompanying references.</p>
 <div id="wastewater" class="section level2">
-<h2>Wastewater COVID-19 surveillance</h2>
-<p>Ottawa’s wastewater data is available <a href="https://github.com/Big-Life-Lab/PHESD">here</a>. Wastewater test results for other Canadian cities can be found here <a href="https://nccid.ca/wastewater-surveillance-for-covid-19/">here</a>.</p>
-<p>See <a href="https://www.ottawapublichealth.ca/en/reports-research-and-statistics/Wastewater_COVID-19_Surveillance.aspx">Ottawa Public Health website</a> for an overview of the wastewater surveillance program and its role in COVID-19 surveillance. Detail laboratory methods are published <a href="https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3">here</a>. The surveillance program is under development. Results and interpretation are publicly-presented for discussion.</p>
-<p>Wastewater samples are from the Robert O. Pickard Environmental Centre (ROPEC) which collects and treats wastewater from ~91.6% of Ottawa’s population. Samples for COVID-19 surveillance are collected hourly for a period of 24 hours, five days a week from sludge (directly from the primary clarifiers). The assay method has been validated in a national cross-laboratory study. Two viral regions of SARS-CoV-2 (N1 and N2) are assayed and standardized using the viral levels of Pepper Mild Mottle Virus (PMMoV). The reported measure is the sample mean of N1 + N2 copies per copy of PMMoV. A <a href="https://www.sciencedirect.com/science/article/pii/S0043135420310952?dgcid=author">peer-reviewed study</a> describes the methods in more detail. The pre-print is published <a href="https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3">here</a>.</p>
-<p>A note about data reporting: Data is typically uploaded to the website less than 24 hours after the sample is collected from the wastewater treatment plant. The samples are collected for a period of 24 hours. So samples uploaded to the website are dated 48 hours prior to the upload date. Samples collected on Fridays, Saturdays and Sundays will be reported the following week on Tuesdays. If data generated does not pass quality control (this is not a rare occurrence and reflects both the nature of the technology and the rigorous standards applied to achieve reliable measurements), data reporting may be delayed further.</p>
+<h2>Wastewater respiratory virus surveillance</h2>
+<p>Ottawa’s wastewater surveillance data are available <a href="https://github.com/Big-Life-Lab/PHESD">here</a>. Wastewater surveillance results for other Canadian cities can be found <a href="https://nccid.ca/wastewater-surveillance-for-covid-19/">here</a>.</p>
+<p>See the <a href="https://www.ottawapublichealth.ca/en/reports-research-and-statistics/Wastewater_COVID-19_Surveillance.aspx">Ottawa Public Health website</a> for an overview of the wastewater surveillance program and its role in public health surveillance. Detailed laboratory methods are published <a href="https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3">here</a>. The wastewater surveillance program provides ongoing monitoring of viral circulation within the community. Results and their interpretation are made publicly available to support public health surveillance and access to information.</p>
+<div id="sample-collection-and-laboratory-analysis" class="section level3">
+<h3>Sample collection and laboratory analysis</h3>
+<p>Wastewater samples are collected from the Robert O. Pickard Environmental Centre (ROPEC), which collects and treats wastewater from approximately <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10245285/">91.6% of Ottawa’s population</a>. Composite samples of primary sludge are collected over a 24-hour period, seven days a week, directly from the primary clarifiers.</p>
+<p>Samples collected on Wednesdays, Fridays and Sundays are currently selected for laboratory analysis of SARS-CoV-2, influenza A virus (IAV), and respiratory syncytial virus (RSV).</p>
+<p>The SARS-CoV-2 assay method has been validated in a national cross-laboratory study. Two genomic regions of SARS-CoV-2 (N1 and N2) are quantified and normalized using the viral levels of Pepper Mild Mottle Virus (PMMoV). The reported SARS-CoV-2 measure is the mean number of N1 and N2 copies per copy of PMMoV. Influenza A and RSV signals are also reported relative to PMMoV.</p>
+<p>A <a href="https://www.sciencedirect.com/science/article/pii/S0043135420310952?dgcid=author">peer-reviewed study</a> describes the SARS-CoV-2 analytical methods in more detail. The preprint is available <a href="https://www.medrxiv.org/content/10.1101/2020.08.11.20173062v3">here</a>.</p>
+</div>
+<div id="data-processing-and-visualization" class="section level3">
+<h3>Data processing and visualization</h3>
+<p>Wastewater measurements are organized chronologically according to their sample collection dates. Missing measurements and samples that were not tested are treated as missing data rather than zero values. Reported zero values are retained in the calculations. SARS-CoV-2 measurements flagged by the source dataset for quality control are excluded from trend calculations.</p>
+<p>To facilitate the interpretation of temporal trends, trailing rolling arithmetic means are calculated using calendar-day windows rather than a fixed number of consecutive observations. Each window includes the reference sampling date and the preceding calendar days within the specified period.</p>
+<p>Rolling means are calculated using all available valid measurements within each window. A minimum of two valid measurements is required for 5-day and 7-day rolling means, while a minimum of three valid measurements is required for 10-day rolling means. When these requirements are not met, the rolling mean is reported as missing.</p>
+<p>This approach accounts for historical changes in laboratory testing frequency and ensures that rolling means represent consistent time periods throughout the surveillance dataset. Missing measurements are neither interpolated nor replaced with zeros.</p>
+<p>When percentage changes in wastewater signals are calculated, the mean of the most recent calendar-day window is compared with the mean of the immediately preceding, non-overlapping window of equal duration. Percentage changes are not calculated when either window contains insufficient valid measurements or when the mean of the preceding window is zero.</p>
+<p>Rolling means are intended to support descriptive visualization and interpretation of wastewater trends. Short-term wastewater projections are generated using individual, unsmoothed wastewater measurements rather than rolling means. Further information is available on the <a href="/ww-projection-methodology/">wastewater projection methodology</a> page.</p>
+</div>
+<div id="data-reporting-and-website-updates" class="section level3">
+<h3>Data reporting and website updates</h3>
+<p>Wastewater samples are analyzed on a weekly basis, with results generally available on Tuesdays. The website automatically checks for new surveillance data on Monday, Tuesday and Wednesday evenings (Ottawa local time).</p>
+<p>Consequently, the delay between sample collection and data publication may vary depending on the sampling day. Additional delays may occur when analytical results do not meet quality control criteria, reflecting the rigorous standards applied to ensure reliable measurements.</p>
+</div>
 </div>
 
     </div>

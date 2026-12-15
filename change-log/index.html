@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-us">
+<html lang="en-ca">
 
 <head>
     <meta charset="utf-8">
@@ -7,8 +7,8 @@
 <meta name="generator" content="Hugo 0.160.1">
 
 
-<title>Changelog - Ottawa COVID19</title>
-<meta property="og:title" content="Changelog - Ottawa COVID19">
+<title>Changelog - Ottawa Respiratory Viruses</title>
+<meta property="og:title" content="Changelog - Ottawa Respiratory Viruses">
 
 
 
@@ -23,13 +23,13 @@
 
   gtag('config', 'UA-162991337-1');
 </script>
-<script src="/js/app.js?v=1797237720"></script>
+<script src="/js/app.js?v=1797297381"></script>
 <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
   integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"
   integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="/css/app.css?v=1797237720" />
+<link rel="stylesheet" href="/css/app.css?v=1797297381" />
 
 
 <link href='https://613covid.ca/favicon.png' rel='icon' type='image/x-icon' />
@@ -53,12 +53,12 @@
 <body>
     <div class="wrapper">
         <nav class="navbar fixed-top navbar-expand-lg navbar-blue navbar-dark">
-    <a class="navbar-brand" href="#">
+    <a class="navbar-brand" href="/">
         <img src="/images/logo.svg"
         style="width:40px;">
-        <span>Ottawa COVID-19</span>
+        <span>Ottawa Respiratory Viruses</span>
     </a>
-
+    
     <div class="d-flex align-items-center ml-auto">
         <div class="d-inline-block d-lg-none mr-2">
             
@@ -76,9 +76,29 @@
         <ul class="navbar-nav ml-auto">
             
                 
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wastewater/"> Wastewater</a>
-                    </li>
+                <li class="nav-item dropdown">
+                    <a 
+                        class="nav-link dropdown-toggle" id="navbarDropdownMenuLink" href="#" role="button"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Wastewater monitoring results
+                    </a>
+                    <div 
+                        class="dropdown-menu navbar-dropdown" aria-labelledby="navbarDropdownMenuLink" id="viz-dropdown">
+                    
+                        <a 
+                            class="dropdown-item" 
+                            href="/wastewater/">
+                            Wastewater visualization
+                        </a>
+                    
+                        <a 
+                            class="dropdown-item" 
+                            href="/ww-historic-performance/">
+                            Wastewater projections
+                        </a>
+                    
+                    </div>
+                </li>
                 
             
                 
@@ -94,7 +114,13 @@
                         <a 
                             class="dropdown-item" 
                             href="/model/#wastewater">
-                             Wastewater surveillance
+                            Wastewater surveillance
+                        </a>
+                    
+                        <a 
+                            class="dropdown-item" 
+                            href="/ww-projection-methodology/">
+                            Wastewater surveillance projection
                         </a>
                     
                     </div>
@@ -141,7 +167,7 @@
                     <a 
                         class="dropdown-item" 
                         href="/fr/change-log/">
-                        French
+                        Français
                     </a>
                     
                 
@@ -165,6 +191,62 @@
       
 
 
+<div id="v3.7.0" class="section level1">
+<h1>V3.7.0</h1>
+<p>2026-12-14</p>
+<div id="website-modernization-and-navigation" class="section level3">
+<h3>Website modernization and navigation</h3>
+<ul>
+<li>Repositioned the website from COVID-19 surveillance to respiratory virus wastewater surveillance, presenting results for SARS-CoV-2, influenza A and respiratory syncytial virus (RSV).</li>
+<li>Updated website titles, homepage content and bilingual navigation to reflect this broader surveillance scope.</li>
+<li>Reorganized wastewater monitoring results into two dedicated pages:
+<ul>
+<li><a href="/wastewater/">Wastewater visualization</a>.</li>
+<li><a href="/ww-historic-performance/">Wastewater projections</a>.</li>
+</ul></li>
+<li>Moved SARS-CoV-2 wastewater growth estimates to the dedicated projection page.</li>
+<li>Removed historical wastewater projection performance figures from the public-facing website while retaining the underlying code.</li>
+<li>Improved French translations and consistency between the English and French versions of the website.</li>
+</ul>
+</div>
+<div id="wastewater-data-processing-and-visualization" class="section level3">
+<h3>Wastewater data processing and visualization</h3>
+<ul>
+<li>Improved the handling of missing measurements and untested samples while preserving reported zero values.</li>
+<li>Ensured chronological ordering of wastewater measurements and improved data validation.</li>
+<li>Replaced observation-based wastewater rolling averages with calendar-day rolling arithmetic means to account for historical changes in laboratory testing frequency.</li>
+<li>Introduced minimum valid measurement requirements for rolling averages.</li>
+<li>Updated the calculation of percentage changes in SARS-CoV-2 wastewater signals using consecutive, non-overlapping calendar-day windows.</li>
+<li>Implemented pathogen-specific dynamic vertical axis scales based on the preceding six calendar months of wastewater data.</li>
+<li>Improved date labels on wastewater graphs by including the year.</li>
+<li>Harmonized the presentation of website generation, latest sample collection and latest data reporting dates.</li>
+<li>Updated the <a href="/model/#wastewater">wastewater surveillance methodology</a> to reflect current sample collection, laboratory analysis, data processing and reporting practices.</li>
+<li>Updated graph descriptions, definitions and interpretation guidance.</li>
+</ul>
+</div>
+<div id="wastewater-projections-and-statistical-methodology" class="section level3">
+<h3>Wastewater projections and statistical methodology</h3>
+<ul>
+<li>Updated the SARS-CoV-2 wastewater projection model for compatibility with EpiNow2 version 1.8.0.</li>
+<li>Improved model convergence diagnostics and credible interval reporting.</li>
+<li>Improved the handling of irregular sampling intervals and missing daily observations in the projection model.</li>
+<li>Added a <a href="/ww-projection-methodology/">wastewater projection methodology</a> page describing the statistical model, assumptions and limitations.</li>
+<li>Added reference dates for wastewater projections, including the latest observation, model execution date and forecast period.</li>
+<li>Added an automatic warning when wastewater projections are outdated.</li>
+<li>Clarified the interpretation of wastewater growth estimates and their associated uncertainty.</li>
+</ul>
+</div>
+<div id="automated-updates-and-technical-improvements" class="section level3">
+<h3>Automated updates and technical improvements</h3>
+<ul>
+<li>Restored automated updates of surveillance data and wastewater projections.</li>
+<li>Updated Ottawa Public Health data retrieval to reflect changes in the source data services.</li>
+<li>Improved the reliability of automated data retrieval and website generation.</li>
+<li>Improved workflow error handling to reduce the risk of losing previously generated projections when model execution fails.</li>
+<li>Optimized the automated update schedule to run on Monday, Tuesday and Wednesday evenings, in accordance with laboratory data availability.</li>
+</ul>
+</div>
+</div>
 <div id="v3.6.0" class="section level1">
 <h1>V3.6.0</h1>
 <p>2022-02-24</p>
@@ -550,14 +632,14 @@ generate projections</li>
 </div>
 <div id="roadmap" class="section level1">
 <h1>Roadmap</h1>
-<p>The main purpose of this site is to visualize Ottawa-based projections for models performed by other teams.</p>
+<p>The website aims to provide accessible, reliable and timely information on respiratory virus circulation in Ottawa through wastewater surveillance.</p>
+<p>Future developments include:</p>
 <ul>
-<li>Review and update model parameters based on recent published studies. Priories for review:
-<ul>
-<li>ventilated patients</li>
-<li>deaths</li>
-</ul></li>
-<li>Add plot for observed hospital census trend, with estimated doubling time.</li>
+<li>Development and validation of short-term wastewater projections for influenza A and RSV.</li>
+<li>Evaluation of pathogen-specific model parameters and forecasting performance.</li>
+<li>Further improvements to wastewater data visualization and interpretation.</li>
+<li>Continued improvements to automated data processing, quality control and website reliability.</li>
+<li>Continued development of accessible bilingual public health information.</li>
 </ul>
 </div>
 
