@@ -4,7 +4,8 @@
 
 name: Dataset-creation
 
-# Runs daily at 19:30 UTC
+# Runs on Monday, Tuesday and Wednesday evenings
+# at 7 PM EST / 8 PM EDT (Ottawa local time).
 on:
   schedule:
     - cron: "0 0 * * 2-4"
