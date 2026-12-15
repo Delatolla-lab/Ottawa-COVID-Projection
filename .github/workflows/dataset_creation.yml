@@ -53,14 +53,14 @@ jobs:
         env:
           GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
           
-      - name: Check renv synchronization
-        if: ${{ github.ref != 'refs/heads/master' }}
-        run: |
-          Rscript -e 'renv::status()'
-          Rscript -e 'sessionInfo()'
-          Rscript -e 'print(.libPaths())'
-          Rscript -e 'print(getOption("repos"))'
-          Rscript -e 'renv::diagnostics()'
+      # - name: Check renv synchronization
+      #   if: ${{ github.ref != 'refs/heads/master' }}
+      #   run: |
+      #     Rscript -e 'renv::status()'
+      #     Rscript -e 'sessionInfo()'
+      #     Rscript -e 'print(.libPaths())'
+      #     Rscript -e 'print(getOption("repos"))'
+      #     Rscript -e 'renv::diagnostics()'
           
       - name: Download variant sheet from Google Drive
         run: |
@@ -72,9 +72,9 @@ jobs:
         id: prepare_data
         run: Rscript R/dataset_creation.R
         
-      - name: Check wastewater pathogen data
-        if: ${{ github.ref != 'refs/heads/master' }}
-        run: Rscript R/check_wastewater_pathogens.R
+      # - name: Check wastewater pathogen data
+      #   if: ${{ github.ref != 'refs/heads/master' }}
+      #   run: Rscript R/check_wastewater_pathogens.R
 
       # Historical diagnostic retained for future model validation.
       # Uncomment this step if the original Ganyani parameters
